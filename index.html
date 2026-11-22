@@ -2457,32 +2457,104 @@
       if(!currentUser) return;
       document.getElementById('loading-bible').style.display = 'block';
 
-      const { data, error } = await sb
-        .from('bible_read_logs')
-        .select('book, chapter, lap')
-        .eq('name', currentUser.name)
-        .eq('team', currentUser.team);
+      try {
+        // 1. 초고속 책별 통계 요약 뷰 조회 (PostgREST 1,000행 제한 원천 차단 & 66권 초경량 즉시 로딩)
+        const { data: summaryData, error: summaryError } = await sb
+          .from('bible_user_book_summary')
+          .select('book, max_read_chapters')
+          .eq('name', currentUser.name)
+          .eq('team', currentUser.team);
+
+        if (!summaryError && summaryData) {
+          const sumMap = {};
+          summaryData.forEach(r => { sumMap[r.book] = r.max_read_chapters; });
+
+          const bookStats = {};
+          const inProgBooks = [];
+
+          for (const b in BIBLE_LIMITS) {
+            const limit = BIBLE_LIMITS[b];
+            const totalCh = sumMap[b] || 0;
+            const lap = Math.floor(totalCh / limit) + 1;
+            const rem = totalCh % limit;
+
+            bookStats[b] = {
+              lap: lap,
+              maxChapter: rem,
+              checked: rem > 0 ? Array.from({ length: rem }, (_, i) => i + 1) : []
+            };
+
+            if (rem > 0) {
+              inProgBooks.push(b);
+            }
+          }
+
+          // 현재 독차에서 읽는 중인 책이 있을 경우, 실제 체크된 장 상세 내역 동기화
+          if (inProgBooks.length > 0) {
+            const { data: activeLogs } = await sb
+              .from('bible_read_logs')
+              .select('book, chapter, lap')
+              .eq('name', currentUser.name)
+              .eq('team', currentUser.team)
+              .in('book', inProgBooks);
+
+            if (activeLogs && activeLogs.length > 0) {
+              inProgBooks.forEach(b => {
+                const bLap = bookStats[b].lap;
+                const matchedChs = activeLogs
+                  .filter(l => l.book === b && l.lap === bLap)
+                  .map(l => l.chapter);
+                if (matchedChs.length > 0) {
+                  bookStats[b].checked = Array.from(new Set(matchedChs)).sort((a, b) => a - b);
+                  bookStats[b].maxChapter = Math.max(...bookStats[b].checked);
+                }
+              });
+            }
+          }
+
+          renderMyBible(bookStats);
+          return;
+        }
+      } catch (err) {
+        console.warn("Summary view load failed, falling back to paginated logs:", err);
+      }
+
+      // 폴백(Fallback): 페이지네이션 루프로 전체 로그 수집 (1,000행 제한 안전 방어)
+      let allLogs = [];
+      let from = 0;
+      const step = 1000;
+      while (true) {
+        const { data, error } = await sb
+          .from('bible_read_logs')
+          .select('book, chapter, lap')
+          .eq('name', currentUser.name)
+          .eq('team', currentUser.team)
+          .range(from, from + step - 1);
+
+        if (error || !data || data.length === 0) break;
+        allLogs = allLogs.concat(data);
+        if (data.length < step) break;
+        from += step;
+      }
 
       var bookStats = {};
       for (var b in BIBLE_LIMITS) bookStats[b] = { lap: 1, maxChapter: 0, checked: [] };
 
-      if(data) {
-        data.forEach(r => {
-          var book = r.book;
-          var chapter = r.chapter;
-          var lap = r.lap || 1;
-          if (BIBLE_LIMITS[book]) {
-            if (lap > bookStats[book].lap) {
-              bookStats[book].lap = lap; 
-              bookStats[book].maxChapter = chapter; 
-              bookStats[book].checked = [chapter];
-            } else if (lap === bookStats[book].lap) {
-              if (chapter > bookStats[book].maxChapter) bookStats[book].maxChapter = chapter;
-              if (bookStats[book].checked.indexOf(chapter) === -1) bookStats[book].checked.push(chapter);
-            }
+      allLogs.forEach(r => {
+        var book = r.book;
+        var chapter = r.chapter;
+        var lap = r.lap || 1;
+        if (BIBLE_LIMITS[book]) {
+          if (lap > bookStats[book].lap) {
+            bookStats[book].lap = lap; 
+            bookStats[book].maxChapter = chapter; 
+            bookStats[book].checked = [chapter];
+          } else if (lap === bookStats[book].lap) {
+            if (chapter > bookStats[book].maxChapter) bookStats[book].maxChapter = chapter;
+            if (bookStats[book].checked.indexOf(chapter) === -1) bookStats[book].checked.push(chapter);
           }
-        });
-      }
+        }
+      });
 
       for (var b in bookStats) {
         if (bookStats[b].checked.length >= BIBLE_LIMITS[b] || bookStats[b].maxChapter >= BIBLE_LIMITS[b]) {
@@ -2627,6 +2699,7 @@
         if(!indivErr && indivData) {
           globalIndividualData = indivData;
           drawIndividualList(indivData);
+          if (typeof updateHomeDashboard === 'function') updateHomeDashboard();
         }
       } catch(e) { console.error(e); }
     }
