@@ -18,6 +18,8 @@
   
   <!-- Supabase JS SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- SheetJS (xlsx) for Excel Template & Bulk Upload -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
   <!-- Google Fonts: 감자꽃체(기본) + 인기 자주 쓰는 폰트 5종 (노토산스, 나눔고딕, 나눔명조, 고운돋움, 주아) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -869,6 +871,112 @@
       margin: 15px 0 10px 0;
     }
 
+    /* ================= 엑셀 양식 다운로드 & 일괄 업로드 UI ================= */
+    .excel-btn-download {
+      background: #107c41;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-family: var(--app-font);
+      font-size: 0.9em;
+      font-weight: bold;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .excel-btn-download:hover {
+      background: #0b5c30;
+      transform: translateY(-1px);
+    }
+    .excel-upload-dropzone {
+      border: 2px dashed #94a3b8;
+      border-radius: 14px;
+      background: #f8fafc;
+      padding: 22px 15px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+    .excel-upload-dropzone:hover, .excel-upload-dropzone.dragover {
+      border-color: var(--primary-color);
+      background: #f0f4ff;
+      transform: scale(1.01);
+    }
+    .excel-summary-box {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .excel-badge {
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.88em;
+      font-weight: bold;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .excel-badge.total { background: #e2e8f0; color: #1e293b; }
+    .excel-badge.new { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+    .excel-badge.skip { background: #fee2e2; color: #991b1b; }
+
+    .excel-preview-table-wrap {
+      max-height: 240px;
+      overflow-y: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: white;
+    }
+    .excel-preview-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9em;
+      text-align: left;
+    }
+    .excel-preview-table th {
+      background: #f1f5f9;
+      position: sticky;
+      top: 0;
+      padding: 8px 10px;
+      font-weight: bold;
+      color: #475569;
+      border-bottom: 2px solid #cbd5e1;
+      z-index: 1;
+    }
+    .excel-preview-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      color: #334155;
+    }
+    .excel-modal-btn {
+      flex: 1;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      font-family: var(--app-font);
+      font-size: 1.05em;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .excel-modal-btn.cancel {
+      background: #e2e8f0;
+      color: #475569;
+    }
+    .excel-modal-btn.confirm {
+      background: var(--primary-color);
+      color: white;
+    }
+    .excel-modal-btn.confirm:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
   </style>
 </head>
 <body>
@@ -1203,11 +1311,40 @@
       </div>
 
       <div class="track-container" style="margin-bottom: 25px;">
-        <h3 style="color:#1a237e; margin-top:0;">➕ 새 성도 등록</h3>
-        <div style="display: flex; gap: 5px;">
-          <input type="text" id="new-member-name" class="login-input" placeholder="이름" style="margin-bottom:0; flex:1; padding:10px;">
-          <input type="text" id="new-member-team" class="login-input" placeholder="소그룹" style="margin-bottom:0; flex:1; padding:10px;">
-          <button onclick="addNewMember()" style="background:#1a237e; color:white; border:none; padding:10px 15px; border-radius:10px; font-family:var(--app-font); font-size: 1.1em; cursor:pointer; white-space:nowrap;">추가</button>
+        <h3 style="color:#1a237e; margin-top:0;">➕ 성도 명단 등록 (개별 / 엑셀 일괄)</h3>
+        
+        <!-- 1. 개별 1명 등록 -->
+        <div style="margin-bottom: 16px;">
+          <div style="font-weight:bold; color:#334155; margin-bottom:6px; font-size:0.95em;">👤 개별 성도 추가</div>
+          <div style="display: flex; gap: 5px;">
+            <input type="text" id="new-member-name" class="login-input" placeholder="이름 (예: 홍길동)" style="margin-bottom:0; flex:1; padding:10px;">
+            <input type="text" id="new-member-team" class="login-input" placeholder="소그룹 (예: 믿음교구 1구역)" style="margin-bottom:0; flex:1; padding:10px;">
+            <button onclick="addNewMember()" style="background:#1a237e; color:white; border:none; padding:10px 15px; border-radius:10px; font-family:var(--app-font); font-size: 1.1em; cursor:pointer; white-space:nowrap;">추가</button>
+          </div>
+        </div>
+
+        <div style="height: 1px; background: #e2e8f0; margin: 16px 0;"></div>
+
+        <!-- 2. 엑셀/CSV 일괄 등록 -->
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
+            <div style="font-weight:bold; color:#334155; font-size:0.95em;">📊 엑셀/CSV 일괄 명단 구축</div>
+            <button type="button" onclick="downloadExcelTemplate()" class="excel-btn-download" title="엑셀 등록 표준 양식 다운로드">
+              📥 양식 다운로드 (.xlsx)
+            </button>
+          </div>
+          <p style="font-size:0.85em; color:#64748b; margin: 0 0 10px 0; line-height: 1.4;">
+            엑셀 파일에 성도들의 <b>이름</b>과 <b>소그룹</b>을 작성하여 업로드하면 전교인 명단을 한 번에 등록합니다.
+          </p>
+
+          <div class="excel-upload-dropzone" id="excel-dropzone" onclick="document.getElementById('excel-file-input').click()">
+            <input type="file" id="excel-file-input" accept=".xlsx, .xls, .csv" style="display: none;" onchange="handleExcelUpload(event)">
+            <div style="font-size: 2em; margin-bottom: 4px;">📂</div>
+            <div style="font-weight: bold; color: var(--primary-color); font-size: 1.05em;">엑셀(.xlsx) 또는 CSV 파일 선택 및 업로드</div>
+            <div style="font-size: 0.8em; color: #64748b; margin-top: 4px;">
+              클릭하여 파일을 선택하세요 (기존에 등록된 성도는 중복 방지로 자동 건너뜁니다)
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1277,6 +1414,40 @@
       <div style="display:flex; gap:10px; justify-content:center;">
         <button id="confirm-cancel-btn" style="flex:1; padding:10px; background:#e0e0e0; color:#444; border:none; border-radius:10px; font-family:var(--app-font); font-size:1.1em; cursor:pointer;" onclick="closeConfirmModal(false)">취소</button>
         <button id="confirm-ok-btn" style="flex:1; padding:10px; background:var(--primary-color); color:white; border:none; border-radius:10px; font-family:var(--app-font); font-size:1.1em; cursor:pointer; transition: background 0.5s;" onclick="closeConfirmModal(true)">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 엑셀 일괄 등록 확인 모달 -->
+  <div id="excel-preview-modal" class="modal-overlay" onclick="closeExcelPreviewModal(false)">
+    <div class="modal-content" style="max-width:520px; padding:24px;" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="closeExcelPreviewModal(false)">✖</button>
+      <h3 class="modal-title" style="color:var(--primary-color); margin-top:0; font-size:1.4em;">📊 엑셀 명단 일괄 등록 확인</h3>
+      
+      <div id="excel-preview-summary" class="excel-summary-box"></div>
+
+      <div style="font-size:0.92em; font-weight:bold; color:#475569; margin: 12px 0 6px 0;">
+        📋 신규 등록 대상 성도 명단 (<span id="excel-new-count-text">0</span>명):
+      </div>
+      <div class="excel-preview-table-wrap">
+        <table class="excel-preview-table" id="excel-preview-table">
+          <thead>
+            <tr>
+              <th style="width:40px; text-align:center;">No</th>
+              <th>이름</th>
+              <th>소그룹</th>
+              <th style="width:80px; text-align:center;">상태</th>
+            </tr>
+          </thead>
+          <tbody id="excel-preview-tbody"></tbody>
+        </table>
+      </div>
+
+      <div style="display:flex; gap:10px; margin-top:18px;">
+        <button type="button" class="excel-modal-btn cancel" onclick="closeExcelPreviewModal(false)">취소</button>
+        <button type="button" id="excel-confirm-upload-btn" class="excel-modal-btn confirm" onclick="executeBatchMemberInsert()">
+          🚀 일괄 등록 실행하기
+        </button>
       </div>
     </div>
   </div>
@@ -2005,6 +2176,7 @@
       initGridPulse();
       initHalftoneFooter();
       initMacDock();
+      initExcelDropzone();
       // 1. 총 읽은 말씀 수
       try {
         const { count, error } = await sb
@@ -2980,6 +3152,280 @@
           }
         }
       }, '➕');
+    }
+
+    /* ================= 엑셀 양식 다운로드 & 일괄 업로드 기능 ================= */
+    let pendingBatchMembers = [];
+
+    function downloadExcelTemplate() {
+      try {
+        const templateData = [
+          ["이름", "소그룹", "비고(참고용)"],
+          ["홍길동", "믿음교구 1구역", "성도님의 성명과 소속 소그룹(구역/순/목장)을 적어주세요"],
+          ["김영희", "소망교구 2구역", "예시 행은 삭제하거나 실제 성도 정보로 덮어쓰셔도 됩니다"],
+          ["이철수", "사랑교구 청년부", "동명이인은 이름 뒤에 직분이나 번호로 구분해주세요"],
+          ["박은혜", "유치부 교사", "작성 후 저장하여 [엑셀 일괄 업로드]에 올리시면 됩니다"]
+        ];
+
+        if (typeof XLSX !== 'undefined') {
+          const wb = XLSX.utils.book_new();
+          const ws = XLSX.utils.aoa_to_sheet(templateData);
+          
+          ws['!cols'] = [
+            { wch: 16 }, // 이름
+            { wch: 20 }, // 소그룹
+            { wch: 38 }  // 비고
+          ];
+
+          XLSX.utils.book_append_sheet(wb, ws, "성도명단양식");
+          XLSX.writeFile(wb, "성경대행진_성도명단_등록양식.xlsx");
+          showToast("엑셀 등록 양식이 다운로드되었습니다. 📥", "success");
+        } else {
+          let csvContent = "\uFEFF" + templateData.map(e => e.map(x => `"${x}"`).join(",")).join("\n");
+          const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(blob);
+          link.setAttribute("download", "성경대행진_성도명단_등록양식.csv");
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          showToast("CSV 등록 양식이 다운로드되었습니다. 📥", "success");
+        }
+      } catch (err) {
+        console.error("Template download error:", err);
+        showToast("양식 다운로드 중 오류 발생: " + err.message, "error");
+      }
+    }
+
+    async function handleExcelUpload(event) {
+      const fileInput = event.target;
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+
+      showToast("엑셀 파일을 읽고 명단을 분석 중입니다... ⏳", "info");
+
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          if (typeof XLSX === 'undefined') {
+            throw new Error("엑셀 라이브러리(SheetJS)가 아직 준비되지 않았습니다. 잠시 후 다시 시도해주세요.");
+          }
+
+          const workbook = XLSX.read(data, { type: 'array' });
+          const firstSheetName = workbook.SheetNames[0];
+          const worksheet = workbook.Sheets[firstSheetName];
+          const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+
+          if (!rows || rows.length === 0) {
+            showToast("선택한 파일에 데이터가 없습니다.", "warning");
+            fileInput.value = '';
+            return;
+          }
+
+          // 헤더 열 위치 탐색
+          let headerRowIdx = -1;
+          let nameColIdx = -1;
+          let teamColIdx = -1;
+
+          for (let i = 0; i < Math.min(rows.length, 10); i++) {
+            const row = rows[i] || [];
+            for (let j = 0; j < row.length; j++) {
+              const cellVal = String(row[j] || '').trim().toLowerCase();
+              if (cellVal.includes('이름') || cellVal.includes('성명') || cellVal === 'name') {
+                nameColIdx = j;
+                headerRowIdx = i;
+              }
+              if (cellVal.includes('소그룹') || cellVal.includes('구역') || cellVal.includes('교구') || cellVal.includes('순') || cellVal.includes('목장') || cellVal === 'team' || cellVal.includes('그룹')) {
+                teamColIdx = j;
+              }
+            }
+            if (nameColIdx !== -1 && teamColIdx !== -1) break;
+          }
+
+          // 헤더를 못 찾은 경우 기본값: 0번 열 = 이름, 1번 열 = 소그룹
+          if (nameColIdx === -1 || teamColIdx === -1) {
+            nameColIdx = 0;
+            teamColIdx = 1;
+            headerRowIdx = (rows[0] && String(rows[0][0]).includes('이름')) ? 0 : -1;
+          }
+
+          // 현재 DB에 이미 등록되어 있는 전체 성도 목록 조회 (중복 방지용)
+          const { data: dbMembers, error: dbErr } = await sb
+            .from('bible_members')
+            .select('name, team');
+
+          if (dbErr) throw dbErr;
+
+          const existingSet = new Set();
+          (dbMembers || []).forEach(m => {
+            existingSet.add(`${String(m.name).trim()}_${String(m.team).trim()}`);
+          });
+
+          const fileParsedSet = new Set();
+          const newMembersList = [];
+          let skippedDuplicateCount = 0;
+
+          const startRow = headerRowIdx + 1;
+          for (let i = startRow; i < rows.length; i++) {
+            const row = rows[i] || [];
+            const rawName = String(row[nameColIdx] || '').trim();
+            const rawTeam = String(row[teamColIdx] || '').trim();
+
+            if (!rawName || !rawTeam) continue;
+
+            // 예시 데이터 제외 (홍길동 - 믿음교구 1구역 등)
+            if (rawName === '홍길동' && (rawTeam.includes('예시') || rawTeam.includes('믿음교구 1구역'))) {
+              continue;
+            }
+
+            const memberKey = `${rawName}_${rawTeam}`;
+
+            // 중복 검사 (파일 내부 중복 + DB 기존 등록 성도)
+            if (fileParsedSet.has(memberKey) || existingSet.has(memberKey)) {
+              skippedDuplicateCount++;
+              continue;
+            }
+
+            fileParsedSet.add(memberKey);
+            newMembersList.push({
+              name: rawName,
+              team: rawTeam,
+              status: '미가입',
+              role: 'member'
+            });
+          }
+
+          pendingBatchMembers = newMembersList;
+          fileInput.value = '';
+
+          if (newMembersList.length === 0) {
+            showToast(`등록할 신규 성도가 없습니다. (중복 ${skippedDuplicateCount}명 제외됨)`, "warning");
+            return;
+          }
+
+          // 등록 미리보기 모달 오픈
+          openExcelPreviewModal(newMembersList, skippedDuplicateCount);
+
+        } catch (err) {
+          console.error("Excel upload error:", err);
+          showToast("엑셀 명단 분석 실패: " + err.message, "error");
+          fileInput.value = '';
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function openExcelPreviewModal(newList, skipCount) {
+      const totalFound = newList.length + skipCount;
+      document.getElementById('excel-preview-summary').innerHTML = `
+        <div class="excel-badge total">📄 파일 총 성도: ${totalFound}명</div>
+        <div class="excel-badge new">✨ 신규 등록 대상: ${newList.length}명</div>
+        <div class="excel-badge skip">⏭️ 기존 등록(중복 제외): ${skipCount}명</div>
+      `;
+      document.getElementById('excel-new-count-text').innerText = newList.length;
+
+      const tbody = document.getElementById('excel-preview-tbody');
+      tbody.innerHTML = '';
+      
+      const renderCount = Math.min(newList.length, 100);
+      for (let i = 0; i < renderCount; i++) {
+        const m = newList[i];
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td style="text-align:center; color:#888;">${i + 1}</td>
+          <td><b>${m.name}</b></td>
+          <td>${m.team}</td>
+          <td style="text-align:center;"><span style="color:#16a34a; font-weight:bold; font-size:0.85em;">신규등록</span></td>
+        `;
+        tbody.appendChild(tr);
+      }
+      if (newList.length > 100) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td colspan="4" style="text-align:center; color:#888; font-size:0.85em; padding:10px;">... 외 ${newList.length - 100}명 추가 예정 ...</td>`;
+        tbody.appendChild(tr);
+      }
+
+      document.getElementById('excel-preview-modal').style.display = 'flex';
+    }
+
+    function closeExcelPreviewModal(isConfirmed) {
+      document.getElementById('excel-preview-modal').style.display = 'none';
+      if (!isConfirmed) {
+        pendingBatchMembers = [];
+      }
+    }
+
+    async function executeBatchMemberInsert() {
+      if (!pendingBatchMembers || pendingBatchMembers.length === 0) {
+        showToast("등록할 성도 데이터가 없습니다.", "warning");
+        closeExcelPreviewModal(false);
+        return;
+      }
+
+      const confirmBtn = document.getElementById('excel-confirm-upload-btn');
+      confirmBtn.disabled = true;
+      confirmBtn.innerText = "⏳ 등록 중...";
+
+      try {
+        const chunkSize = 100;
+        let insertedCount = 0;
+
+        for (let i = 0; i < pendingBatchMembers.length; i += chunkSize) {
+          const chunk = pendingBatchMembers.slice(i, i + chunkSize);
+          const { error } = await sb
+            .from('bible_members')
+            .insert(chunk);
+
+          if (error) {
+            console.error("Batch insert error:", error);
+            throw error;
+          }
+          insertedCount += chunk.length;
+        }
+
+        closeExcelPreviewModal(true);
+        showToast(`✅ 총 ${insertedCount}명의 성도가 성공적으로 등록되었습니다! 🎉`, "celebrate");
+        loadAdminData();
+      } catch (err) {
+        console.error("Batch insert error:", err);
+        showToast("일괄 등록 중 오류 발생: " + err.message, "error");
+      } finally {
+        confirmBtn.disabled = false;
+        confirmBtn.innerText = "🚀 일괄 등록 실행하기";
+        pendingBatchMembers = [];
+      }
+    }
+
+    function initExcelDropzone() {
+      const dropzone = document.getElementById('excel-dropzone');
+      if (!dropzone) return;
+
+      ['dragenter', 'dragover'].forEach(eventName => {
+        dropzone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.add('dragover');
+        }, false);
+      });
+
+      ['dragleave', 'drop'].forEach(eventName => {
+        dropzone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.remove('dragover');
+        }, false);
+      });
+
+      dropzone.addEventListener('drop', (e) => {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        if (files && files.length > 0) {
+          const fileInput = document.getElementById('excel-file-input');
+          fileInput.files = files;
+          handleExcelUpload({ target: fileInput });
+        }
+      }, false);
     }
 
     async function loadAdminData() {
