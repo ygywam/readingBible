@@ -3,7 +3,7 @@
 -- (비정상 초과 장수 클램핑 방어 코드 적용 완료)
 -- ========================================================
 
--- 1. 성도별 성경 책별 진행 요약 뷰 (초과 장수 클램핑 적용)
+-- 1. 성도별 성경 책별 진행 요약 뷰 (당해 연도 시즌 자동 분리 & 초과 장수 클램핑 적용)
 CREATE OR REPLACE VIEW bible_user_book_summary AS
 SELECT 
     l.name, 
@@ -13,6 +13,8 @@ SELECT
     MAX(l.read_at) as last_read_at
 FROM bible_read_logs l
 JOIN bible_books b ON l.book = b.book_name
+WHERE l.read_at >= (DATE_TRUNC('year', CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Seoul') AT TIME ZONE 'Asia/Seoul')
+  AND l.read_at < ((DATE_TRUNC('year', CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Seoul') + INTERVAL '1 year') AT TIME ZONE 'Asia/Seoul')
 GROUP BY l.name, l.team, l.book;
 
 -- 2. 개인별 순위 랭킹 뷰
