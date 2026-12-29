@@ -1032,6 +1032,533 @@
       margin-top: 2px;
     }
 
+    /* ================= 관리자 하위 탭 & 소그룹 종합 통계 ================= */
+    .admin-sub-tabs {
+      background: #e2e8f0;
+      padding: 5px;
+      border-radius: 14px;
+      display: flex;
+      gap: 6px;
+      margin-bottom: 20px;
+    }
+    .admin-sub-tab-btn {
+      flex: 1;
+      padding: 10px 12px;
+      border: none;
+      background: transparent;
+      border-radius: 10px;
+      font-family: var(--app-font);
+      font-size: 1em;
+      font-weight: bold;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .admin-sub-tab-btn:hover {
+      color: var(--primary-color);
+      background: rgba(255, 255, 255, 0.5);
+    }
+    .admin-sub-tab-btn.active {
+      background: #ffffff;
+      color: var(--primary-color);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+    .admin-sub-panel {
+      display: none;
+    }
+    .admin-sub-panel.active {
+      display: block;
+      animation: fadeIn 0.25s;
+    }
+
+    .stats-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stats-header-title {
+      margin: 0;
+      color: var(--primary-color);
+      font-size: 1.25em;
+    }
+    .stats-header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .stats-action-btn {
+      padding: 8px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #ffffff;
+      color: #1e293b;
+      font-family: var(--app-font);
+      font-size: 0.92em;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .stats-action-btn:hover {
+      background: #f1f5f9;
+      transform: translateY(-1px);
+    }
+    .stats-action-btn.primary {
+      background: var(--primary-color);
+      color: #ffffff;
+      border-color: var(--primary-color);
+    }
+    .stats-action-btn.primary:hover {
+      opacity: 0.92;
+      background: var(--primary-color);
+    }
+
+    .stats-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .stats-kpi-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px 12px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+    .stats-kpi-label {
+      font-size: 0.82em;
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+    .stats-kpi-value {
+      font-size: 1.4em;
+      font-weight: bold;
+      color: var(--primary-color);
+      line-height: 1.2;
+    }
+    .stats-kpi-sub {
+      font-size: 0.78em;
+      color: #475569;
+      margin-top: 3px;
+    }
+
+    .stats-control-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+    .stats-control-title {
+      font-size: 0.95em;
+      font-weight: bold;
+      color: #1e293b;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .stats-preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .stats-preset-btn {
+      padding: 6px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #334155;
+      font-family: var(--app-font);
+      font-size: 0.86em;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .stats-preset-btn:hover {
+      border-color: var(--primary-color);
+      color: var(--primary-color);
+    }
+    .stats-preset-btn.active {
+      background: var(--primary-color);
+      border-color: var(--primary-color);
+      color: #ffffff;
+    }
+    .stats-slider-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .stats-slider-item {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .stats-slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85em;
+      font-weight: bold;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+    .stats-slider-val {
+      color: var(--primary-color);
+    }
+    .stats-slider-item input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary-color);
+      cursor: pointer;
+    }
+    .stats-options-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #e2e8f0;
+      margin-bottom: 12px;
+      font-size: 0.88em;
+      color: #334155;
+    }
+    .stats-cap-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .stats-cap-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary-color);
+      cursor: pointer;
+    }
+    .stats-sort-select {
+      padding: 6px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #1e293b;
+      font-family: var(--app-font);
+      font-size: 0.92em;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .stats-chip-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.84em;
+      color: #475569;
+      font-weight: bold;
+    }
+    .stats-chip-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .stats-mini-btn {
+      padding: 3px 9px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #334155;
+      font-family: var(--app-font);
+      font-size: 0.82em;
+      cursor: pointer;
+    }
+    .stats-mini-btn:hover {
+      background: #e2e8f0;
+    }
+    .stats-chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .stats-team-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #c7d2fe;
+      background: #eef2ff;
+      color: #312e81;
+      font-family: var(--app-font);
+      font-size: 0.83em;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .stats-team-chip.excluded {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #94a3b8;
+      text-decoration: line-through;
+    }
+
+    .stats-podium-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .stats-podium-card {
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 16px 14px;
+      text-align: center;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+      cursor: pointer;
+      transition: transform 0.18s ease;
+    }
+    .stats-podium-card:hover {
+      transform: translateY(-2px);
+    }
+    .stats-podium-card.rank-1 {
+      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
+      border-color: #f59e0b;
+    }
+    .stats-podium-card.rank-2 {
+      background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+      border-color: #94a3b8;
+    }
+    .stats-podium-card.rank-3 {
+      background: linear-gradient(180deg, #fff7ed 0%, #ffffff 100%);
+      border-color: #ea580c;
+    }
+    .stats-podium-medal {
+      font-size: 1.8em;
+      line-height: 1.1;
+    }
+    .stats-podium-team {
+      font-size: 1.25em;
+      font-weight: bold;
+      color: #0f172a;
+      margin: 4px 0;
+    }
+    .stats-podium-score {
+      font-size: 1.45em;
+      font-weight: bold;
+      color: var(--primary-color);
+      margin-bottom: 8px;
+    }
+    .stats-podium-metrics {
+      display: flex;
+      justify-content: space-around;
+      font-size: 0.78em;
+      color: #475569;
+      background: rgba(241, 245, 249, 0.8);
+      border-radius: 8px;
+      padding: 6px 4px;
+      margin-bottom: 8px;
+    }
+    .stats-badge-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+      min-height: 22px;
+    }
+    .stats-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.72em;
+      font-weight: bold;
+      background: #e0e7ff;
+      color: #3730a3;
+    }
+    .stats-badge.part { background: #dcfce7; color: #166534; }
+    .stats-badge.avg { background: #dbeafe; color: #1d4ed8; }
+    .stats-badge.even { background: #fef3c7; color: #92400e; }
+
+    .stats-table-wrap {
+      overflow-x: auto;
+      border-radius: 14px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      margin-bottom: 16px;
+    }
+    .stats-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      font-size: 0.9em;
+    }
+    .stats-table th {
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: bold;
+      padding: 10px 8px;
+      text-align: center;
+      border-bottom: 2px solid #cbd5e1;
+      white-space: nowrap;
+    }
+    .stats-table td {
+      padding: 10px 8px;
+      border-bottom: 1px solid #f1f5f9;
+      text-align: center;
+      color: #1e293b;
+      vertical-align: middle;
+    }
+    .stats-team-row {
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .stats-team-row:hover {
+      background: #f8fafc;
+    }
+    .stats-team-row.expanded {
+      background: #eef2ff;
+    }
+    .stats-score-cell {
+      min-width: 110px;
+    }
+    .stats-score-bar-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .stats-score-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #3949ab, #1a237e);
+      transition: width 0.3s ease;
+    }
+    .stats-detail-row td {
+      padding: 0;
+      background: #f8fafc;
+      text-align: left;
+    }
+    .stats-detail-box {
+      padding: 14px 16px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .stats-detail-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stats-subscore-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.84em;
+    }
+    .stats-subscore-head {
+      display: flex;
+      justify-content: space-between;
+      font-weight: bold;
+      margin-bottom: 4px;
+      color: #334155;
+    }
+    .stats-detail-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-size: 0.83em;
+      color: #475569;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+    }
+    .stats-member-dist-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px 14px;
+    }
+    .stats-member-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82em;
+      background: #ffffff;
+      border: 1px solid #f1f5f9;
+      border-radius: 8px;
+      padding: 5px 8px;
+    }
+    .stats-member-name {
+      width: 68px;
+      flex-shrink: 0;
+      font-weight: bold;
+      color: #1e293b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .stats-member-bar-wrap {
+      flex: 1;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .stats-member-bar {
+      height: 100%;
+      border-radius: 999px;
+      background: #3b82f6;
+    }
+    .stats-member-bar.zero {
+      background: #cbd5e1;
+      width: 0;
+    }
+    .stats-member-pct {
+      width: 58px;
+      text-align: right;
+      flex-shrink: 0;
+      color: #334155;
+      font-weight: bold;
+    }
+
+    .stats-formula-details {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.86em;
+      color: #334155;
+      line-height: 1.55;
+    }
+    .stats-formula-details summary {
+      font-weight: bold;
+      color: var(--primary-color);
+      cursor: pointer;
+    }
+    .stats-formula-details ul {
+      margin: 8px 0 0 0;
+      padding-left: 18px;
+    }
+
+    @media (max-width: 650px) {
+      .stats-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .stats-slider-grid { grid-template-columns: 1fr; }
+      .stats-podium-grid { grid-template-columns: 1fr; }
+      .stats-detail-summary { grid-template-columns: 1fr; }
+      .stats-member-dist-grid { grid-template-columns: 1fr; }
+    }
+
     /* ================= 2026 지난 기록 배너 & 모달 ================= */
     .past-season-banner {
       display: flex;
@@ -1471,6 +1998,13 @@
 
     <!-- 관리자 탭 -->
     <div id="admin-tab" class="content-area">
+      <div class="admin-sub-tabs" role="tablist" aria-label="관리자 하위 메뉴">
+        <button type="button" id="admin-sub-btn-manage" class="admin-sub-tab-btn active" onclick="switchAdminSubTab('manage')">⚙️ 기본 관리</button>
+        <button type="button" id="admin-sub-btn-stats" class="admin-sub-tab-btn" onclick="switchAdminSubTab('stats')">📊 소그룹 통계 · 순위</button>
+      </div>
+
+      <!-- 관리자 하위 탭 1: 기본 관리 -->
+      <div id="admin-sub-manage" class="admin-sub-panel active">
       <div class="track-container" style="margin-bottom: 25px;">
         <h3 style="color:#d32f2f; margin-top:0;">📢 공지사항 작성</h3>
         <p style="font-size:0.9em; color:#666; margin-bottom:10px;">로그인 화면에 띄울 공지사항을 에디터로 작성하세요.</p>
@@ -1561,6 +2095,105 @@
           <input type="text" id="admin-search" class="login-input" placeholder="이름 검색" onkeyup="searchAdminList()" style="margin:0; width:100%; padding:10px;">
         </div>
         <div id="admin-member-list"></div>
+      </div>
+      </div>
+
+      <!-- 관리자 하위 탭 2: 소그룹 통계 · 순위 -->
+      <div id="admin-sub-stats" class="admin-sub-panel">
+        <div class="track-container">
+          <div class="stats-header-bar">
+            <h3 class="stats-header-title">📊 소그룹 성경통독 종합 통계 및 순위</h3>
+            <div class="stats-header-actions">
+              <button type="button" class="stats-action-btn" onclick="loadTeamStatsAnalysis(true)">🔄 새로고침</button>
+              <button type="button" class="stats-action-btn primary" onclick="exportTeamStatsExcel()">📥 엑셀 다운로드</button>
+            </div>
+          </div>
+
+          <div id="stats-loading" style="display:none; text-align:center; padding:30px 10px; color:#475569; font-weight:bold;">
+            ⏳ 모든 성경읽기 기록을 분석하는 중입니다...
+          </div>
+
+          <div id="stats-kpi-grid" class="stats-kpi-grid"></div>
+
+          <div class="stats-control-card">
+            <div class="stats-control-title">
+              <span>🎛️ 종합 순위 평가 기준 설정</span>
+              <span id="stats-weight-sum-info" style="font-size:0.82em; color:#64748b;">반영 비율: 참여 40% · 평균 35% · 균등 25%</span>
+            </div>
+
+            <div class="stats-preset-row">
+              <button type="button" class="stats-preset-btn active" data-preset="balanced" onclick="applyStatsPreset('balanced')">⚖️ 균형 평가 (40·35·25)</button>
+              <button type="button" class="stats-preset-btn" data-preset="participation" onclick="applyStatsPreset('participation')">🤝 참여 중심 (50·25·25)</button>
+              <button type="button" class="stats-preset-btn" data-preset="achievement" onclick="applyStatsPreset('achievement')">📖 평균(다독) 중심 (30·50·20)</button>
+              <button type="button" class="stats-preset-btn" data-preset="evenness" onclick="applyStatsPreset('evenness')">🎯 편차 최소 중심 (30·30·40)</button>
+            </div>
+
+            <div class="stats-slider-grid">
+              <div class="stats-slider-item">
+                <div class="stats-slider-head">
+                  <span>참여율 가중치</span>
+                  <span id="stats-w-part-val" class="stats-slider-val">40%</span>
+                </div>
+                <input type="range" id="stats-w-part" min="0" max="100" step="5" value="40" oninput="onStatsWeightChange()">
+              </div>
+              <div class="stats-slider-item">
+                <div class="stats-slider-head">
+                  <span>평균 진도율 가중치</span>
+                  <span id="stats-w-avg-val" class="stats-slider-val">35%</span>
+                </div>
+                <input type="range" id="stats-w-avg" min="0" max="100" step="5" value="35" oninput="onStatsWeightChange()">
+              </div>
+              <div class="stats-slider-item">
+                <div class="stats-slider-head">
+                  <span>고른 참여(편차) 가중치</span>
+                  <span id="stats-w-even-val" class="stats-slider-val">25%</span>
+                </div>
+                <input type="range" id="stats-w-even" min="0" max="100" step="5" value="25" oninput="onStatsWeightChange()">
+              </div>
+            </div>
+
+            <div class="stats-options-row">
+              <label class="stats-cap-label">
+                <input type="checkbox" id="stats-cap-100" onchange="onStatsCapToggle()">
+                <span>개인 1독(100%) 상한 적용 (1~2명 초다독 독주 완화)</span>
+              </label>
+              <div>
+                <label for="stats-sort-select" style="font-weight:bold; margin-right:6px;">정렬:</label>
+                <select id="stats-sort-select" class="stats-sort-select" onchange="onStatsSortChange(this.value)">
+                  <option value="total">종합 점수순</option>
+                  <option value="part">참여율순</option>
+                  <option value="avg">전체 평균순</option>
+                  <option value="even">편차 적은(균등도)순</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="stats-chip-header">
+              <span>👥 집계 대상 소그룹 (클릭하여 포함/제외)</span>
+              <div class="stats-chip-actions">
+                <button type="button" class="stats-mini-btn" onclick="applyTeamFilterPreset('all')">전체 선택</button>
+                <button type="button" class="stats-mini-btn" onclick="applyTeamFilterPreset('generalOnly')">일반 소그룹만 (교역자·교육부 제외)</button>
+              </div>
+            </div>
+            <div id="stats-team-chips" class="stats-chip-list"></div>
+          </div>
+
+          <div id="stats-podium" class="stats-podium-grid"></div>
+
+          <div id="stats-table-container"></div>
+
+          <div id="stats-unmatched-note" style="display:none; background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:10px 14px; font-size:0.84em; color:#92400e; margin-bottom:14px; line-height:1.45;"></div>
+
+          <details class="stats-formula-details">
+            <summary>ℹ️ 순위 산정 방식 및 지표 설명 보기</summary>
+            <ul>
+              <li><b>참여율</b>: 소그룹 전체 명부 인원 중 1장 이상 읽은 성도의 비율입니다.</li>
+              <li><b>전체 평균 읽기 비율</b>: 소그룹 전체 인원의 평균 완독률(대항전 기준)입니다. 상단의 <b>개인 1독(100%) 상한 적용</b>을 켜면 1~2명의 초다독이 전체 평균을 크게 끌어올리는 효과를 완화할 수 있습니다.</li>
+              <li><b>고른 참여도 (편차 지표)</b>: 단순 표준편차는 아무도 읽지 않은 팀이 0으로 가장 낮게 나오는 문제가 있어, <b>지니계수 기반 균등도</b> <code>100 × (1 − 지니계수)</code>를 사용합니다. 100%에 가까울수록 소그룹원 모두가 고르게 참여했고, 0%에 가까울수록 미참여 또는 1명 독주를 뜻합니다. 실제 표준편차(<code>±%p</code>)도 함께 표시됩니다.</li>
+              <li><b>종합 점수 (100점 만점)</b>: 현재 포함된 소그룹 중 각 항목 1위를 100점으로 환산한 뒤, 위에서 설정한 가중치 비율로 합산해 최종 순위를 매깁니다.</li>
+            </ul>
+          </details>
+        </div>
       </div>
     </div>
   </div>
@@ -1851,6 +2484,11 @@
         updateHomeDashboard();
       } else if (tabName === 'devotionfeed') {
         loadDevotionFeed();
+      } else if (tabName === 'admin') {
+        const statsPanel = document.getElementById('admin-sub-stats');
+        if (statsPanel && statsPanel.classList.contains('active')) {
+          loadTeamStatsAnalysis(false);
+        }
       }
     }
 
@@ -3891,6 +4529,594 @@
           }
         }
       }, '⚠️');
+    }
+
+    /* ================= 관리자 소그룹 종합 통계 ================= */
+    var STATS_PRESETS = {
+      balanced: { part: 40, avg: 35, even: 25 },
+      participation: { part: 50, avg: 25, even: 25 },
+      achievement: { part: 30, avg: 50, even: 20 },
+      evenness: { part: 30, avg: 30, even: 40 }
+    };
+
+    var STATS_NON_GENERAL_TEAMS = ['교역자', '주일학교', '중고등부', '청년부'];
+
+    var teamStatsState = {
+      rawMembers: [],
+      rawIndividuals: [],
+      allTeams: [],
+      excludedTeams: new Set(),
+      weights: { part: 40, avg: 35, even: 25 },
+      activePreset: 'balanced',
+      capAt100: false,
+      sortBy: 'total',
+      expandedTeam: null,
+      loaded: false,
+      lastComputed: null
+    };
+
+    function escapeStatsHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function switchAdminSubTab(subTab) {
+      const manageBtn = document.getElementById('admin-sub-btn-manage');
+      const statsBtn = document.getElementById('admin-sub-btn-stats');
+      const managePanel = document.getElementById('admin-sub-manage');
+      const statsPanel = document.getElementById('admin-sub-stats');
+      if (!manageBtn || !statsBtn || !managePanel || !statsPanel) return;
+
+      const isStats = subTab === 'stats';
+      manageBtn.classList.toggle('active', !isStats);
+      statsBtn.classList.toggle('active', isStats);
+      managePanel.classList.toggle('active', !isStats);
+      statsPanel.classList.toggle('active', isStats);
+
+      if (isStats) {
+        loadTeamStatsAnalysis(false);
+      }
+    }
+
+    async function fetchAllPaginated(tableName, selectCols) {
+      let rows = [];
+      let from = 0;
+      const step = 1000;
+      while (true) {
+        const { data, error } = await sb
+          .from(tableName)
+          .select(selectCols)
+          .range(from, from + step - 1);
+        if (error) throw error;
+        if (!data || data.length === 0) break;
+        rows = rows.concat(data);
+        if (data.length < step) break;
+        from += step;
+      }
+      return rows;
+    }
+
+    async function loadTeamStatsAnalysis(forceReload) {
+      if (teamStatsState.loaded && !forceReload) {
+        computeAndRenderTeamStats();
+        return;
+      }
+      const loadingEl = document.getElementById('stats-loading');
+      if (loadingEl) loadingEl.style.display = 'block';
+
+      try {
+        const [members, individuals] = await Promise.all([
+          fetchAllPaginated('bible_members', 'name, team, status, role'),
+          fetchAllPaginated('bible_view_individual_rankings', '*')
+        ]);
+
+        teamStatsState.rawMembers = members || [];
+        teamStatsState.rawIndividuals = individuals || [];
+        teamStatsState.allTeams = Array.from(
+          new Set(teamStatsState.rawMembers.map(m => m.team).filter(Boolean))
+        ).sort((a, b) => a.localeCompare(b, 'ko'));
+        teamStatsState.loaded = true;
+
+        renderStatsTeamChips();
+        computeAndRenderTeamStats();
+        if (forceReload) {
+          showToast('소그룹 통계를 최신 기록으로 새로고침했습니다.', 'success');
+        }
+      } catch (err) {
+        showToast('통계 데이터 조회 실패: ' + (err.message || err), 'error');
+      } finally {
+        if (loadingEl) loadingEl.style.display = 'none';
+      }
+    }
+
+    function renderStatsTeamChips() {
+      const container = document.getElementById('stats-team-chips');
+      if (!container) return;
+      container.innerHTML = teamStatsState.allTeams.map(team => {
+        const isExcluded = teamStatsState.excludedTeams.has(team);
+        const enc = encodeURIComponent(team);
+        return `<button type="button" class="stats-team-chip${isExcluded ? ' excluded' : ''}" data-team="${enc}" onclick="toggleStatsTeamFilter(decodeURIComponent(this.dataset.team))">${escapeStatsHtml(team)}</button>`;
+      }).join('');
+    }
+
+    function toggleStatsTeamFilter(teamName) {
+      if (teamStatsState.excludedTeams.has(teamName)) {
+        teamStatsState.excludedTeams.delete(teamName);
+      } else {
+        teamStatsState.excludedTeams.add(teamName);
+      }
+      if (teamStatsState.expandedTeam === teamName && teamStatsState.excludedTeams.has(teamName)) {
+        teamStatsState.expandedTeam = null;
+      }
+      renderStatsTeamChips();
+      computeAndRenderTeamStats();
+    }
+
+    function applyTeamFilterPreset(mode) {
+      teamStatsState.excludedTeams.clear();
+      if (mode === 'generalOnly') {
+        teamStatsState.allTeams.forEach(t => {
+          if (STATS_NON_GENERAL_TEAMS.includes(t)) {
+            teamStatsState.excludedTeams.add(t);
+          }
+        });
+      }
+      if (teamStatsState.expandedTeam && teamStatsState.excludedTeams.has(teamStatsState.expandedTeam)) {
+        teamStatsState.expandedTeam = null;
+      }
+      renderStatsTeamChips();
+      computeAndRenderTeamStats();
+    }
+
+    function getNormalizedWeights() {
+      const wp = Number(teamStatsState.weights.part) || 0;
+      const wa = Number(teamStatsState.weights.avg) || 0;
+      const we = Number(teamStatsState.weights.even) || 0;
+      const sum = wp + wa + we;
+      if (sum <= 0) {
+        return { nwPart: 1 / 3, nwAvg: 1 / 3, nwEven: 1 / 3, pctPart: 33.3, pctAvg: 33.3, pctEven: 33.3 };
+      }
+      return {
+        nwPart: wp / sum,
+        nwAvg: wa / sum,
+        nwEven: we / sum,
+        pctPart: (wp / sum) * 100,
+        pctAvg: (wa / sum) * 100,
+        pctEven: (we / sum) * 100
+      };
+    }
+
+    function updateWeightDisplays() {
+      const partVal = document.getElementById('stats-w-part-val');
+      const avgVal = document.getElementById('stats-w-avg-val');
+      const evenVal = document.getElementById('stats-w-even-val');
+      const info = document.getElementById('stats-weight-sum-info');
+      const nw = getNormalizedWeights();
+      if (partVal) partVal.innerText = `${teamStatsState.weights.part} (${nw.pctPart.toFixed(0)}%)`;
+      if (avgVal) avgVal.innerText = `${teamStatsState.weights.avg} (${nw.pctAvg.toFixed(0)}%)`;
+      if (evenVal) evenVal.innerText = `${teamStatsState.weights.even} (${nw.pctEven.toFixed(0)}%)`;
+      if (info) {
+        info.innerText = `실제 반영 비율: 참여 ${nw.pctPart.toFixed(0)}% · 평균 ${nw.pctAvg.toFixed(0)}% · 균등 ${nw.pctEven.toFixed(0)}%`;
+      }
+      document.querySelectorAll('.stats-preset-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.preset === teamStatsState.activePreset);
+      });
+    }
+
+    function applyStatsPreset(key) {
+      const p = STATS_PRESETS[key];
+      if (!p) return;
+      teamStatsState.weights = { part: p.part, avg: p.avg, even: p.even };
+      teamStatsState.activePreset = key;
+      const sp = document.getElementById('stats-w-part');
+      const sa = document.getElementById('stats-w-avg');
+      const se = document.getElementById('stats-w-even');
+      if (sp) sp.value = p.part;
+      if (sa) sa.value = p.avg;
+      if (se) se.value = p.even;
+      updateWeightDisplays();
+      computeAndRenderTeamStats();
+    }
+
+    function onStatsWeightChange() {
+      const sp = document.getElementById('stats-w-part');
+      const sa = document.getElementById('stats-w-avg');
+      const se = document.getElementById('stats-w-even');
+      teamStatsState.weights = {
+        part: sp ? Number(sp.value) : 40,
+        avg: sa ? Number(sa.value) : 35,
+        even: se ? Number(se.value) : 25
+      };
+      teamStatsState.activePreset = null;
+      updateWeightDisplays();
+      computeAndRenderTeamStats();
+    }
+
+    function onStatsCapToggle() {
+      const cb = document.getElementById('stats-cap-100');
+      teamStatsState.capAt100 = !!(cb && cb.checked);
+      computeAndRenderTeamStats();
+    }
+
+    function onStatsSortChange(val) {
+      teamStatsState.sortBy = val || 'total';
+      computeAndRenderTeamStats();
+    }
+
+    function toggleStatsTeamDetail(teamName) {
+      teamStatsState.expandedTeam = teamStatsState.expandedTeam === teamName ? null : teamName;
+      computeAndRenderTeamStats();
+    }
+
+    function calculateTeamMetrics() {
+      const memberGroups = {};
+      teamStatsState.rawMembers.forEach(m => {
+        if (!m.team) return;
+        if (!memberGroups[m.team]) memberGroups[m.team] = [];
+        memberGroups[m.team].push(m);
+      });
+
+      const indMap = {};
+      const memberKeySet = new Set(teamStatsState.rawMembers.map(m => `${m.name}|||${m.team}`));
+      const unmatchedByTeam = {};
+
+      teamStatsState.rawIndividuals.forEach(r => {
+        const key = `${r.name}|||${r.team}`;
+        indMap[key] = r;
+        if (!memberKeySet.has(key)) {
+          if (!unmatchedByTeam[r.team]) unmatchedByTeam[r.team] = [];
+          unmatchedByTeam[r.team].push(r);
+        }
+      });
+
+      const cap = teamStatsState.capAt100;
+      const includedTeams = teamStatsState.allTeams.filter(t => !teamStatsState.excludedTeams.has(t));
+
+      const results = includedTeams.map(team => {
+        const rawList = memberGroups[team] || [];
+        const members = rawList.map(m => {
+          const rec = indMap[`${m.name}|||${team}`];
+          const totalScore = rec ? Number(rec.totalScore) || 0 : 0;
+          const rawPct = rec && totalScore > 0 ? Number(rec.percent) || 0 : 0;
+          const effPct = cap ? Math.min(rawPct, 100) : rawPct;
+          const lap = rec && totalScore > 0 ? Number(rec.lap) || 1 : 0;
+          return { name: m.name, totalScore, rawPct, effPct, lap };
+        });
+
+        members.sort((a, b) => b.rawPct - a.rawPct || a.name.localeCompare(b.name, 'ko'));
+
+        const totalMembers = members.length;
+        const participants = members.filter(m => m.rawPct > 0);
+        const participantCount = participants.length;
+        const nonParticipantCount = totalMembers - participantCount;
+        const participationRate = totalMembers > 0 ? (participantCount / totalMembers) * 100 : 0;
+
+        const sumRaw = members.reduce((s, m) => s + m.rawPct, 0);
+        const sumEff = members.reduce((s, m) => s + m.effPct, 0);
+        const rawAvgPercent = totalMembers > 0 ? sumRaw / totalMembers : 0;
+        const avgPercent = totalMembers > 0 ? sumEff / totalMembers : 0;
+        const participantAvg = participantCount > 0
+          ? participants.reduce((s, m) => s + m.effPct, 0) / participantCount
+          : 0;
+
+        const sortedEff = members.map(m => m.effPct).sort((a, b) => a - b);
+        let medianPercent = 0;
+        if (totalMembers > 0) {
+          const mid = Math.floor(totalMembers / 2);
+          medianPercent = totalMembers % 2 === 1
+            ? sortedEff[mid]
+            : (sortedEff[mid - 1] + sortedEff[mid]) / 2;
+        }
+        const maxPercent = totalMembers > 0 ? sortedEff[totalMembers - 1] : 0;
+
+        const variance = totalMembers > 0
+          ? members.reduce((s, m) => s + Math.pow(m.effPct - avgPercent, 2), 0) / totalMembers
+          : 0;
+        const stdDev = Math.sqrt(variance);
+        const cv = avgPercent > 0 ? stdDev / avgPercent : null;
+
+        let gini = 1;
+        let evenness = 0;
+        if (sumEff > 0 && totalMembers > 0) {
+          const numerator = sortedEff.reduce(
+            (acc, x, idx) => acc + (2 * (idx + 1) - totalMembers - 1) * x,
+            0
+          );
+          gini = numerator / (totalMembers * sumEff);
+          evenness = Math.max(0, Math.min(100, (1 - gini) * 100));
+        }
+
+        return {
+          team,
+          members,
+          totalMembers,
+          participantCount,
+          nonParticipantCount,
+          participationRate,
+          rawAvgPercent,
+          avgPercent,
+          participantAvg,
+          medianPercent,
+          maxPercent,
+          stdDev,
+          cv,
+          gini,
+          evenness,
+          partScore: 0,
+          avgScore: 0,
+          evenScore: 0,
+          compositeScore: 0,
+          isTopPart: false,
+          isTopAvg: false,
+          isTopEven: false
+        };
+      });
+
+      const maxPart = Math.max(...results.map(r => r.participationRate), 0);
+      const maxAvg = Math.max(...results.map(r => r.avgPercent), 0);
+      const maxEven = Math.max(...results.map(r => r.evenness), 0);
+      const nw = getNormalizedWeights();
+
+      results.forEach(r => {
+        r.partScore = maxPart > 0 ? (r.participationRate / maxPart) * 100 : 0;
+        r.avgScore = maxAvg > 0 ? (r.avgPercent / maxAvg) * 100 : 0;
+        r.evenScore = maxEven > 0 ? (r.evenness / maxEven) * 100 : 0;
+        r.compositeScore = nw.nwPart * r.partScore + nw.nwAvg * r.avgScore + nw.nwEven * r.evenScore;
+        r.isTopPart = maxPart > 0 && Math.abs(r.participationRate - maxPart) < 0.001;
+        r.isTopAvg = maxAvg > 0 && Math.abs(r.avgPercent - maxAvg) < 0.001;
+        r.isTopEven = maxEven > 0 && Math.abs(r.evenness - maxEven) < 0.001;
+      });
+
+      const sortBy = teamStatsState.sortBy;
+      results.sort((a, b) => {
+        if (sortBy === 'part') return b.participationRate - a.participationRate || b.compositeScore - a.compositeScore;
+        if (sortBy === 'avg') return b.avgPercent - a.avgPercent || b.compositeScore - a.compositeScore;
+        if (sortBy === 'even') return b.evenness - a.evenness || b.compositeScore - a.compositeScore;
+        return b.compositeScore - a.compositeScore || b.participationRate - a.participationRate;
+      });
+
+      return { results, unmatchedByTeam, maxPart, maxAvg, maxEven };
+    }
+
+    function computeAndRenderTeamStats() {
+      updateWeightDisplays();
+      const kpiEl = document.getElementById('stats-kpi-grid');
+      const podiumEl = document.getElementById('stats-podium');
+      const tableEl = document.getElementById('stats-table-container');
+      const noteEl = document.getElementById('stats-unmatched-note');
+      if (!kpiEl || !podiumEl || !tableEl) return;
+
+      const { results, unmatchedByTeam } = calculateTeamMetrics();
+      teamStatsState.lastComputed = results;
+
+      if (results.length === 0) {
+        kpiEl.innerHTML = '';
+        podiumEl.innerHTML = '';
+        tableEl.innerHTML = '<div style="text-align:center; padding:30px; color:#64748b; background:#fff; border:1px solid #e2e8f0; border-radius:14px;">집계할 소그룹을 하나 이상 선택해주세요.</div>';
+        if (noteEl) noteEl.style.display = 'none';
+        return;
+      }
+
+      const totalMembersAll = results.reduce((s, r) => s + r.totalMembers, 0);
+      const totalParticipantsAll = results.reduce((s, r) => s + r.participantCount, 0);
+      const overallPartRate = totalMembersAll > 0 ? (totalParticipantsAll / totalMembersAll) * 100 : 0;
+      const topTeam = results[0];
+      const topPartTeam = [...results].sort((a, b) => b.participationRate - a.participationRate)[0];
+      const topEvenTeam = [...results].sort((a, b) => b.evenness - a.evenness)[0];
+
+      kpiEl.innerHTML = `
+        <div class="stats-kpi-card">
+          <div class="stats-kpi-label">전체 참여율</div>
+          <div class="stats-kpi-value">${overallPartRate.toFixed(1)}%</div>
+          <div class="stats-kpi-sub">${totalParticipantsAll}명 / ${totalMembersAll}명</div>
+        </div>
+        <div class="stats-kpi-card">
+          <div class="stats-kpi-label">종합 1위</div>
+          <div class="stats-kpi-value">${escapeStatsHtml(topTeam.team)}</div>
+          <div class="stats-kpi-sub">${topTeam.compositeScore.toFixed(1)}점</div>
+        </div>
+        <div class="stats-kpi-card">
+          <div class="stats-kpi-label">참여율 1위</div>
+          <div class="stats-kpi-value">${escapeStatsHtml(topPartTeam.team)}</div>
+          <div class="stats-kpi-sub">${topPartTeam.participationRate.toFixed(1)}%</div>
+        </div>
+        <div class="stats-kpi-card">
+          <div class="stats-kpi-label">고른 참여 1위</div>
+          <div class="stats-kpi-value">${escapeStatsHtml(topEvenTeam.team)}</div>
+          <div class="stats-kpi-sub">균등 ${topEvenTeam.evenness.toFixed(1)}%</div>
+        </div>
+      `;
+
+      const medals = ['🥇', '🥈', '🥉'];
+      const top3 = results.slice(0, 3);
+      podiumEl.innerHTML = top3.map((r, i) => {
+        const enc = encodeURIComponent(r.team);
+        const badges = [];
+        if (r.isTopPart) badges.push('<span class="stats-badge part">참여율 1위</span>');
+        if (r.isTopAvg) badges.push('<span class="stats-badge avg">평균 1위</span>');
+        if (r.isTopEven) badges.push('<span class="stats-badge even">균등도 1위</span>');
+        return `
+          <div class="stats-podium-card rank-${i + 1}" data-team="${enc}" onclick="toggleStatsTeamDetail(decodeURIComponent(this.dataset.team))">
+            <div class="stats-podium-medal">${medals[i]}</div>
+            <div class="stats-podium-team">${escapeStatsHtml(r.team)}</div>
+            <div class="stats-podium-score">${r.compositeScore.toFixed(1)}점</div>
+            <div class="stats-podium-metrics">
+              <span>참여<br><b>${r.participationRate.toFixed(1)}%</b></span>
+              <span>평균<br><b>${r.avgPercent.toFixed(1)}%</b></span>
+              <span>균등<br><b>${r.evenness.toFixed(1)}%</b></span>
+            </div>
+            <div class="stats-badge-wrap">${badges.join('')}</div>
+          </div>
+        `;
+      }).join('');
+
+      let rowsHtml = '';
+      results.forEach((r, idx) => {
+        const isExp = teamStatsState.expandedTeam === r.team;
+        const enc = encodeURIComponent(r.team);
+        const rankLabel = idx < 3 ? medals[idx] : `${idx + 1}`;
+        const scoreWidth = Math.max(0, Math.min(100, r.compositeScore));
+        const avgDisplay = teamStatsState.capAt100
+          ? `${r.avgPercent.toFixed(1)}% <div style="font-size:0.75em;color:#64748b;">(원본 ${r.rawAvgPercent.toFixed(1)}%)</div>`
+          : `${r.avgPercent.toFixed(1)}%`;
+
+        rowsHtml += `
+          <tr class="stats-team-row${isExp ? ' expanded' : ''}" data-team="${enc}" onclick="toggleStatsTeamDetail(decodeURIComponent(this.dataset.team))">
+            <td><b>${rankLabel}</b></td>
+            <td style="text-align:left; white-space:nowrap;"><b>${escapeStatsHtml(r.team)}</b> <span style="color:#64748b; font-size:0.8em;">${isExp ? '▲' : '▼'}</span></td>
+            <td>${r.participantCount}/${r.totalMembers}명</td>
+            <td><b>${r.participationRate.toFixed(1)}%</b></td>
+            <td><b>${avgDisplay}</b></td>
+            <td><b>${r.evenness.toFixed(1)}%</b><div style="font-size:0.75em;color:#64748b;">±${r.stdDev.toFixed(1)}%p</div></td>
+            <td class="stats-score-cell">
+              <div style="font-weight:bold; color:var(--primary-color);">${r.compositeScore.toFixed(1)}점</div>
+              <div class="stats-score-bar-track"><div class="stats-score-bar-fill" style="width:${scoreWidth}%;"></div></div>
+            </td>
+          </tr>
+        `;
+
+        if (isExp) {
+          const maxBarPct = Math.max(...r.members.map(m => m.effPct), 100);
+          const membersHtml = r.members.map(m => {
+            const w = m.effPct > 0 ? Math.min(100, (m.effPct / maxBarPct) * 100) : 0;
+            const barColor = m.rawPct <= 0 ? '' : (m.rawPct >= 100 ? 'background:#16a34a;' : 'background:#3b82f6;');
+            return `
+              <div class="stats-member-row">
+                <div class="stats-member-name" title="${escapeStatsHtml(m.name)}">${escapeStatsHtml(m.name)}</div>
+                <div class="stats-member-bar-wrap"><div class="stats-member-bar${m.rawPct <= 0 ? ' zero' : ''}" style="width:${w}%; ${barColor}"></div></div>
+                <div class="stats-member-pct" style="color:${m.rawPct <= 0 ? '#94a3b8' : '#1e293b'};">${m.rawPct > 0 ? m.rawPct.toFixed(1) + '%' : '미참여'}</div>
+              </div>
+            `;
+          }).join('');
+
+          rowsHtml += `
+            <tr class="stats-detail-row">
+              <td colspan="7">
+                <div class="stats-detail-box">
+                  <div class="stats-detail-summary">
+                    <div class="stats-subscore-card">
+                      <div class="stats-subscore-head"><span>참여 점수</span><span>${r.partScore.toFixed(1)}점</span></div>
+                      <div class="stats-score-bar-track"><div class="stats-score-bar-fill" style="width:${r.partScore}%; background:#16a34a;"></div></div>
+                    </div>
+                    <div class="stats-subscore-card">
+                      <div class="stats-subscore-head"><span>평균 점수</span><span>${r.avgScore.toFixed(1)}점</span></div>
+                      <div class="stats-score-bar-track"><div class="stats-score-bar-fill" style="width:${r.avgScore}%; background:#2563eb;"></div></div>
+                    </div>
+                    <div class="stats-subscore-card">
+                      <div class="stats-subscore-head"><span>균등 점수</span><span>${r.evenScore.toFixed(1)}점</span></div>
+                      <div class="stats-score-bar-track"><div class="stats-score-bar-fill" style="width:${r.evenScore}%; background:#d97706;"></div></div>
+                    </div>
+                  </div>
+                  <div class="stats-detail-meta">
+                    <span>참여자 평균: <b>${r.participantAvg.toFixed(1)}%</b></span>
+                    <span>중앙값: <b>${r.medianPercent.toFixed(1)}%</b></span>
+                    <span>최고 기록: <b>${r.maxPercent.toFixed(1)}%</b></span>
+                    <span>표준편차: <b>±${r.stdDev.toFixed(1)}%p</b></span>
+                    <span>미참여 인원: <b>${r.nonParticipantCount}명</b></span>
+                  </div>
+                  <div style="font-size:0.84em; font-weight:bold; color:#334155; margin-bottom:6px;">
+                    소그룹원 읽기 분포 (${r.totalMembers}명)
+                  </div>
+                  <div class="stats-member-dist-grid">${membersHtml}</div>
+                </div>
+              </td>
+            </tr>
+          `;
+        }
+      });
+
+      tableEl.innerHTML = `
+        <div class="stats-table-wrap">
+          <table class="stats-table">
+            <thead>
+              <tr>
+                <th style="width:52px;">순위</th>
+                <th style="text-align:left;">소그룹</th>
+                <th>인원(참여/전체)</th>
+                <th>참여율</th>
+                <th>전체 평균${teamStatsState.capAt100 ? ' (상한)' : ''}</th>
+                <th>고른 참여(균등/편차)</th>
+                <th>종합 점수</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+
+      if (noteEl) {
+        const unmatchedTeams = Object.keys(unmatchedByTeam);
+        const totalUnmatched = unmatchedTeams.reduce((s, t) => s + unmatchedByTeam[t].length, 0);
+        if (totalUnmatched > 0) {
+          const detailStr = unmatchedTeams.map(t => `${escapeStatsHtml(t)} ${unmatchedByTeam[t].length}건`).join(', ');
+          noteEl.style.display = 'block';
+          noteEl.innerHTML = `⚠️ <b>참고</b>: 현재 회원 명부(<code>bible_members</code>)와 이름·소그룹이 일치하지 않는 읽기 기록 <b>${totalUnmatched}건</b>(${detailStr})이 감지되었습니다. 정확한 소그룹 통계는 명부 기준 인원만 집계합니다. (개명·소그룹 이동·오타 여부 확인 권장)`;
+        } else {
+          noteEl.style.display = 'none';
+        }
+      }
+    }
+
+    function exportTeamStatsExcel() {
+      if (typeof XLSX === 'undefined') {
+        showToast('엑셀 라이브러리가 준비되지 않았습니다. 잠시 후 다시 시도해주세요.', 'error');
+        return;
+      }
+      const results = teamStatsState.lastComputed;
+      if (!results || results.length === 0) {
+        showToast('내보낼 통계 데이터가 없습니다.', 'warning');
+        return;
+      }
+
+      const summaryRows = results.map((r, i) => ({
+        '순위': i + 1,
+        '소그룹': r.team,
+        '전체인원': r.totalMembers,
+        '참여인원': r.participantCount,
+        '미참여인원': r.nonParticipantCount,
+        '참여율(%)': Number(r.participationRate.toFixed(1)),
+        '전체평균(%)': Number(r.rawAvgPercent.toFixed(1)),
+        '적용평균(%)': Number(r.avgPercent.toFixed(1)),
+        '참여자평균(%)': Number(r.participantAvg.toFixed(1)),
+        '중앙값(%)': Number(r.medianPercent.toFixed(1)),
+        '최고기록(%)': Number(r.maxPercent.toFixed(1)),
+        '표준편차(%p)': Number(r.stdDev.toFixed(1)),
+        '고른참여도(균등지수%)': Number(r.evenness.toFixed(1)),
+        '참여점수': Number(r.partScore.toFixed(1)),
+        '평균점수': Number(r.avgScore.toFixed(1)),
+        '균등점수': Number(r.evenScore.toFixed(1)),
+        '종합점수(100점)': Number(r.compositeScore.toFixed(1))
+      }));
+
+      const memberRows = [];
+      results.forEach(r => {
+        r.members.forEach(m => {
+          memberRows.push({
+            '소그룹': r.team,
+            '이름': m.name,
+            '상태': m.rawPct > 0 ? '참여' : '미참여',
+            '회차': m.lap > 0 ? `${m.lap}독` : '-',
+            '읽은장수': m.totalScore,
+            '완독률(%)': Number(m.rawPct.toFixed(1)),
+            '적용완독률(%)': Number(m.effPct.toFixed(1))
+          });
+        });
+      });
+
+      const wb = XLSX.utils.book_new();
+      const wsSummary = XLSX.utils.json_to_sheet(summaryRows);
+      const wsMembers = XLSX.utils.json_to_sheet(memberRows);
+      XLSX.utils.book_append_sheet(wb, wsSummary, '소그룹 종합 순위');
+      XLSX.utils.book_append_sheet(wb, wsMembers, '소그룹별 성도 상세');
+
+      const now = new Date();
+      const yyyymmdd = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+      XLSX.writeFile(wb, `회정교회_소그룹_종합통계_${yyyymmdd}.xlsx`);
+      showToast('소그룹 종합 통계 엑셀 파일이 다운로드되었습니다. 📥', 'success');
     }
   </script>
 </body>
