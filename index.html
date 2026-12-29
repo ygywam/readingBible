@@ -1688,6 +1688,239 @@
       .stats-member-dist-grid { grid-template-columns: 1fr; }
     }
 
+    /* ================= 소그룹 통계 A4 1장 전용 인쇄 레이아웃 ================= */
+    .stats-print-sheet {
+      display: none;
+      font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+      color: #0f172a;
+      background: #ffffff;
+      box-sizing: border-box;
+    }
+    .stats-print-sheet * {
+      box-sizing: border-box;
+    }
+    .print-header {
+      border-bottom: 2px solid #1a237e;
+      padding-bottom: 8px;
+      margin-bottom: 9px;
+    }
+    .print-header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+    }
+    .print-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: #1a237e;
+      letter-spacing: -0.3px;
+    }
+    .print-meta {
+      font-size: 10.5px;
+      color: #475569;
+      text-align: right;
+      white-space: nowrap;
+    }
+    .print-criteria-bar {
+      margin-top: 6px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 10px;
+      color: #334155;
+      line-height: 1.4;
+    }
+    .print-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 9px 0 10px 0;
+    }
+    .print-kpi-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 7px 6px;
+      text-align: center;
+      background: #f8fafc;
+    }
+    .print-kpi-lbl {
+      font-size: 9.5px;
+      color: #64748b;
+      margin-bottom: 2px;
+    }
+    .print-kpi-val {
+      font-size: 15px;
+      font-weight: 700;
+      color: #1a237e;
+      line-height: 1.2;
+    }
+    .print-kpi-sub {
+      font-size: 9px;
+      color: #475569;
+      margin-top: 2px;
+    }
+    .print-podium-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .print-podium-box {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 7px 8px;
+      text-align: center;
+      background: #ffffff;
+    }
+    .print-podium-box.rank-1 { background: #fffbeb; border-color: #d97706; }
+    .print-podium-box.rank-2 { background: #f8fafc; border-color: #64748b; }
+    .print-podium-box.rank-3 { background: #fff7ed; border-color: #c2410c; }
+    .print-podium-head {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 2px;
+    }
+    .print-podium-score {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1a237e;
+      margin-bottom: 3px;
+    }
+    .print-podium-detail {
+      font-size: 9px;
+      color: #334155;
+      line-height: 1.35;
+    }
+    .print-podium-tag {
+      display: inline-block;
+      margin-top: 3px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 8.5px;
+      font-weight: 700;
+      background: #e0e7ff;
+      color: #3730a3;
+    }
+    .print-podium-tag.gold {
+      background: #fef08a;
+      color: #854d0e;
+      border: 1px solid #eab308;
+    }
+    .print-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10.2px;
+      margin-bottom: 9px;
+    }
+    .print-table th {
+      background: #1a237e;
+      color: #ffffff;
+      font-weight: 700;
+      padding: 6px 5px;
+      text-align: center;
+      border: 1px solid #1a237e;
+      white-space: nowrap;
+    }
+    .print-table td {
+      padding: 5.5px 5px;
+      border-bottom: 1px solid #e2e8f0;
+      border-left: 1px solid #f1f5f9;
+      border-right: 1px solid #f1f5f9;
+      text-align: center;
+      vertical-align: middle;
+      color: #0f172a;
+    }
+    .print-table tbody tr:nth-child(even) {
+      background: #f8fafc;
+    }
+    .print-sub {
+      font-size: 8.5px;
+      color: #64748b;
+      margin-top: 1px;
+    }
+    .print-bar-track {
+      width: 100%;
+      height: 5px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 2px;
+    }
+    .print-bar-fill {
+      height: 100%;
+      background: #1a237e;
+      border-radius: 999px;
+    }
+    .print-star {
+      display: inline-block;
+      margin-left: 3px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #fef08a;
+      color: #854d0e;
+      font-size: 8px;
+      font-weight: 700;
+    }
+    .print-footer {
+      border-top: 1px solid #cbd5e1;
+      padding-top: 6px;
+      font-size: 9px;
+      color: #475569;
+      line-height: 1.45;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .print-footer-notes {
+      flex: 1;
+    }
+    .print-footer-sign {
+      text-align: right;
+      white-space: nowrap;
+      color: #334155;
+      font-weight: 700;
+    }
+    .stats-print-sheet.dense .print-header { padding-bottom: 5px; margin-bottom: 6px; }
+    .stats-print-sheet.dense .print-title { font-size: 15px; }
+    .stats-print-sheet.dense .print-kpi-row { margin: 6px 0; gap: 6px; }
+    .stats-print-sheet.dense .print-kpi-box { padding: 4px 4px; }
+    .stats-print-sheet.dense .print-kpi-val { font-size: 13px; }
+    .stats-print-sheet.dense .print-podium-row { margin-bottom: 6px; gap: 6px; }
+    .stats-print-sheet.dense .print-podium-box { padding: 4px 6px; }
+    .stats-print-sheet.dense .print-table { font-size: 9.2px; margin-bottom: 6px; }
+    .stats-print-sheet.dense .print-table th { padding: 4px 3px; }
+    .stats-print-sheet.dense .print-table td { padding: 3px 3px; }
+    .stats-print-sheet.dense .print-footer { font-size: 8px; padding-top: 4px; }
+
+    @page {
+      size: A4 portrait;
+      margin: 10mm 11mm;
+    }
+    @media print {
+      body.printing-stats-report {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        font-size: 12px !important;
+      }
+      body.printing-stats-report > *:not(#stats-print-sheet) {
+        display: none !important;
+      }
+      body.printing-stats-report > #stats-print-sheet {
+        display: block !important;
+        width: 100% !important;
+        max-height: 274mm !important;
+        overflow: hidden !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+
     /* ================= 2026 지난 기록 배너 & 모달 ================= */
     .past-season-banner {
       display: flex;
@@ -2234,6 +2467,7 @@
             <h3 class="stats-header-title">📊 소그룹 성경통독 종합 통계 및 순위</h3>
             <div class="stats-header-actions">
               <button type="button" class="stats-action-btn" onclick="loadTeamStatsAnalysis(true)">🔄 새로고침</button>
+              <button type="button" class="stats-action-btn" onclick="printTeamStatsA4()">🖨️ A4 1장 인쇄</button>
               <button type="button" class="stats-action-btn primary" onclick="exportTeamStatsExcel()">📥 엑셀 다운로드</button>
             </div>
           </div>
@@ -2444,6 +2678,9 @@
 
   <!-- 토스트 컨테이너 -->
   <div id="toast-container"></div>
+
+  <!-- 🖨️ 소그룹 통계 A4 1장 전용 인쇄 시트 -->
+  <div id="stats-print-sheet" class="stats-print-sheet" aria-hidden="true"></div>
 
   <script>
     /* ================= Supabase 클라이언트 설정 ================= */
@@ -5619,6 +5856,170 @@
       XLSX.writeFile(wb, `회정교회_소그룹_종합통계_${yyyymmdd}.xlsx`);
       showToast('소그룹 종합 통계 엑셀 파일이 다운로드되었습니다. 📥', 'success');
     }
+
+    function buildTeamStatsPrintSheet() {
+      const sheetEl = document.getElementById('stats-print-sheet');
+      const results = teamStatsState.lastComputed;
+      if (!sheetEl || !results || results.length === 0) return false;
+
+      const nw = getNormalizedWeights();
+      const sortLabels = {
+        total: '종합 점수순',
+        plap1: '참여자 중 1독 비율순',
+        peven: '참여자 내 편차 적은(균등도)순',
+        part: '전체 인원 대비 참여율순',
+        pavg: '참여자 1독평균순',
+        avg: '전체 원본 평균순 (대항전 기준)'
+      };
+      const sortLabel = sortLabels[teamStatsState.sortBy] || '종합 점수순';
+      const excludedArr = Array.from(teamStatsState.excludedTeams);
+      const excludedText = excludedArr.length > 0 ? `제외: ${excludedArr.join(', ')}` : '전체 소그룹 포함';
+      const bonusText = teamStatsState.allLap1Bonus
+        ? `전원 1독 가산점 +${teamStatsState.bonusPoints}점 적용`
+        : '전원 1독 가산점 미적용';
+
+      const now = new Date();
+      const dateStr = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      const totalMembersAll = results.reduce((s, r) => s + r.totalMembers, 0);
+      const totalParticipantsAll = results.reduce((s, r) => s + r.participantCount, 0);
+      const totalLap1All = results.reduce((s, r) => s + r.lap1Count, 0);
+      const allLap1TeamCount = results.filter(r => r.allParticipantsLap1).length;
+      const overallPartRate = totalMembersAll > 0 ? (totalParticipantsAll / totalMembersAll) * 100 : 0;
+      const overallPLap1Rate = totalParticipantsAll > 0 ? (totalLap1All / totalParticipantsAll) * 100 : 0;
+      const topTeam = results[0];
+      const topEvenTeam = [...results].sort((a, b) => b.participantEvenness - a.participantEvenness)[0];
+
+      const medals = ['🥇', '🥈', '🥉'];
+      const podiumHtml = results.slice(0, 3).map((r, i) => {
+        const tag = r.allParticipantsLap1
+          ? `<div class="print-podium-tag gold">🏆 전원 1독${r.bonusScore > 0 ? ' (+' + r.bonusScore + ')' : ''}</div>`
+          : (r.isTopPEven ? '<div class="print-podium-tag">참여자 균등 1위</div>' : (r.isTopPart ? '<div class="print-podium-tag">참여율 1위</div>' : ''));
+        return `
+          <div class="print-podium-box rank-${i + 1}">
+            <div class="print-podium-head">${medals[i]} ${escapeStatsHtml(r.team)}</div>
+            <div class="print-podium-score">${r.compositeScore.toFixed(1)}점</div>
+            <div class="print-podium-detail">
+              참여자1독 <b>${r.participantLap1Rate.toFixed(1)}%</b> · 균등 <b>${r.participantEvenness.toFixed(1)}%</b><br>
+              1독평균 <b>${r.participantCapAvg.toFixed(1)}%</b> · 참여율 <b>${r.participationRate.toFixed(1)}%</b>
+            </div>
+            ${tag}
+          </div>
+        `;
+      }).join('');
+
+      const rowsHtml = results.map((r, idx) => {
+        const rankStr = idx < 3 ? medals[idx] : `${idx + 1}`;
+        const rangeTxt = r.participantCount > 0
+          ? `${r.participantMin.toFixed(0)}~${r.participantMax.toFixed(0)}%`
+          : '-';
+        const starHtml = r.allParticipantsLap1 ? '<span class="print-star">전원1독</span>' : '';
+        const bonusTxt = r.bonusScore > 0 ? ` <span style="color:#a16207;font-size:8.5px;">(+${r.bonusScore})</span>` : '';
+        const barW = Math.max(0, Math.min(100, r.compositeScore));
+        return `
+          <tr>
+            <td><b>${rankStr}</b></td>
+            <td style="text-align:left; white-space:nowrap;"><b>${escapeStatsHtml(r.team)}</b>${starHtml}</td>
+            <td>${r.participantCount}/${r.totalMembers}명</td>
+            <td><b>${r.participationRate.toFixed(1)}%</b></td>
+            <td><b>${r.participantLap1Rate.toFixed(1)}%</b><div class="print-sub">${r.lap1Count}/${r.participantCount}명</div></td>
+            <td><b>${r.participantEvenness.toFixed(1)}%</b><div class="print-sub">±${r.participantStdDev.toFixed(1)}%p · ${rangeTxt}</div></td>
+            <td><b>${r.participantCapAvg.toFixed(1)}%</b><div class="print-sub">원본 ${r.participantRawAvg.toFixed(1)}%</div></td>
+            <td style="min-width:74px;">
+              <div><b>${r.compositeScore.toFixed(1)}점</b>${bonusTxt}</div>
+              <div class="print-bar-track"><div class="print-bar-fill" style="width:${barW}%;"></div></div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      sheetEl.classList.toggle('dense', results.length >= 14);
+      sheetEl.innerHTML = `
+        <div class="print-header">
+          <div class="print-header-top">
+            <h1 class="print-title">회정교회 ${CURRENT_SEASON_YEAR} 성경 대행진 — 소그룹 종합 통계 보고서</h1>
+            <div class="print-meta">출력일시: ${dateStr}<br>집계 대상: ${results.length}개 소그룹 (${escapeStatsHtml(excludedText)})</div>
+          </div>
+          <div class="print-criteria-bar">
+            <b>평가 반영 비율</b>: 전체 참여율 ${nw.pctPart.toFixed(0)}% · 참여자 중 1독+ ${nw.pctPLap1.toFixed(0)}% · 참여자 내 균등도 ${nw.pctPEven.toFixed(0)}% · 참여자 1독평균(상한) ${nw.pctPAvg.toFixed(0)}% &nbsp;|&nbsp; <b>${bonusText}</b> &nbsp;|&nbsp; 정렬: ${escapeStatsHtml(sortLabel)}
+          </div>
+        </div>
+
+        <div class="print-kpi-row">
+          <div class="print-kpi-box">
+            <div class="print-kpi-lbl">집계 대상 인원</div>
+            <div class="print-kpi-val">${totalMembersAll}명</div>
+            <div class="print-kpi-sub">${results.length}개 소그룹</div>
+          </div>
+          <div class="print-kpi-box">
+            <div class="print-kpi-lbl">전체 참여율</div>
+            <div class="print-kpi-val">${overallPartRate.toFixed(1)}%</div>
+            <div class="print-kpi-sub">참여 ${totalParticipantsAll}명 / 전체 ${totalMembersAll}명</div>
+          </div>
+          <div class="print-kpi-box">
+            <div class="print-kpi-lbl">참여자 중 1독 이상</div>
+            <div class="print-kpi-val">${overallPLap1Rate.toFixed(1)}%</div>
+            <div class="print-kpi-sub">${totalLap1All}명 / ${totalParticipantsAll}명 · 전원1독 ${allLap1TeamCount}팀</div>
+          </div>
+          <div class="print-kpi-box">
+            <div class="print-kpi-lbl">종합 1위 / 균등 1위</div>
+            <div class="print-kpi-val">${escapeStatsHtml(topTeam.team)}</div>
+            <div class="print-kpi-sub">균등 1위: ${escapeStatsHtml(topEvenTeam.team)} (${topEvenTeam.participantEvenness.toFixed(1)}%)</div>
+          </div>
+        </div>
+
+        <div class="print-podium-row">${podiumHtml}</div>
+
+        <table class="print-table">
+          <thead>
+            <tr>
+              <th style="width:38px;">순위</th>
+              <th style="text-align:left;">소그룹</th>
+              <th style="width:62px;">참여/전체</th>
+              <th style="width:54px;">참여율</th>
+              <th style="width:74px;">참여자 1독+</th>
+              <th>참여자 균등 (편차 · 범위)</th>
+              <th style="width:74px;">참여자 1독평균</th>
+              <th style="width:82px;">종합 점수</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+
+        <div class="print-footer">
+          <div class="print-footer-notes">
+            ※ <b>산정 기준</b>: 집계 대상 중 각 항목 1위를 100점으로 환산해 가중 합산(100점 만점). <b>참여자 내 균등도</b>는 참여자 실제 완독률(원본)의 지니계수 기반 <code>100×(1−지니)</code>로 1인 초다독 편차를 감점하며, <b>전원 1독 가산점</b>은 참여자 2명 이상 전원 1독 이상 달성 시 부여됩니다.
+          </div>
+          <div class="print-footer-sign">
+            회정교회 성경 대행진<br>관리자 보고용
+          </div>
+        </div>
+      `;
+      return true;
+    }
+
+    function printTeamStatsA4() {
+      if (!buildTeamStatsPrintSheet()) {
+        showToast('인쇄할 소그룹 통계 데이터가 없습니다.', 'warning');
+        return;
+      }
+      document.body.classList.add('printing-stats-report');
+      window.print();
+    }
+
+    window.addEventListener('beforeprint', function() {
+      const adminTab = document.getElementById('admin-tab');
+      const statsPanel = document.getElementById('admin-sub-stats');
+      if (adminTab && adminTab.classList.contains('active') && statsPanel && statsPanel.classList.contains('active')) {
+        if (buildTeamStatsPrintSheet()) {
+          document.body.classList.add('printing-stats-report');
+        }
+      }
+    });
+
+    window.addEventListener('afterprint', function() {
+      document.body.classList.remove('printing-stats-report');
+    });
   </script>
 </body>
 </html>
