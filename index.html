@@ -1194,7 +1194,7 @@
     }
     .stats-slider-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 12px;
       margin-bottom: 14px;
     }
@@ -1457,7 +1457,7 @@
     }
     .stats-detail-summary {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 10px;
       margin-bottom: 12px;
     }
@@ -2481,61 +2481,52 @@
           <div class="stats-control-card">
             <div class="stats-control-title">
               <span>🎛️ 종합 순위 평가 기준 설정</span>
-              <span id="stats-weight-sum-info" style="font-size:0.82em; color:#64748b;">반영 비율: 참여 15% · 참여자1독 35% · 참여자균등 35% · 1독평균 15% (+전원1독 5점)</span>
+              <span id="stats-weight-sum-info" style="font-size:0.82em; color:#64748b;">반영 비율: 참여율 20% · 1독 인원 수 50% · 고른 참여 30%</span>
             </div>
 
             <div class="stats-preset-row">
-              <button type="button" class="stats-preset-btn active" data-preset="participant_even" onclick="applyStatsPreset('participant_even')">🎯 참여자 고른 완독 (15·35·35·15)</button>
-              <button type="button" class="stats-preset-btn" data-preset="even_max" onclick="applyStatsPreset('even_max')">🤝 편차 최소 · 함께 읽기 (10·30·50·10)</button>
-              <button type="button" class="stats-preset-btn" data-preset="lap1_focus" onclick="applyStatsPreset('lap1_focus')">🏆 참여자 1독 달성 중심 (10·55·25·10)</button>
-              <button type="button" class="stats-preset-btn" data-preset="roster_heavy" onclick="applyStatsPreset('roster_heavy')">⚖️ 전체 참여율 중시 비교 (40·25·25·10)</button>
+              <button type="button" class="stats-preset-btn active" data-preset="default_20_50_30" onclick="applyStatsPreset('default_20_50_30')">🏆 기본 평가 (참여 20 · 1독수 50 · 균등 30)</button>
+              <button type="button" class="stats-preset-btn" data-preset="lap1_heavy" onclick="applyStatsPreset('lap1_heavy')">📖 1독 인원 집중 (참여 10 · 1독수 70 · 균등 20)</button>
+              <button type="button" class="stats-preset-btn" data-preset="even_heavy" onclick="applyStatsPreset('even_heavy')">🤝 고른 참여 중시 (참여 20 · 1독수 35 · 균등 45)</button>
+              <button type="button" class="stats-preset-btn" data-preset="part_heavy" onclick="applyStatsPreset('part_heavy')">👥 참여율 중시 (참여 40 · 1독수 35 · 균등 25)</button>
             </div>
 
             <div class="stats-slider-grid">
               <div class="stats-slider-item">
                 <div class="stats-slider-head">
                   <span>전체 대비 참여율</span>
-                  <span id="stats-w-part-val" class="stats-slider-val">15%</span>
+                  <span id="stats-w-part-val" class="stats-slider-val">20 (20%)</span>
                 </div>
-                <input type="range" id="stats-w-part" min="0" max="100" step="5" value="15" oninput="onStatsWeightChange()">
+                <input type="range" id="stats-w-part" min="0" max="100" step="5" value="20" oninput="onStatsWeightChange()">
               </div>
               <div class="stats-slider-item">
                 <div class="stats-slider-head">
-                  <span>참여자 중 1독+ 비율</span>
-                  <span id="stats-w-plap1-val" class="stats-slider-val">35%</span>
+                  <span>1독 이상 읽은 사람 수</span>
+                  <span id="stats-w-lap1cnt-val" class="stats-slider-val">50 (50%)</span>
                 </div>
-                <input type="range" id="stats-w-plap1" min="0" max="100" step="5" value="35" oninput="onStatsWeightChange()">
+                <input type="range" id="stats-w-lap1cnt" min="0" max="100" step="5" value="50" oninput="onStatsWeightChange()">
               </div>
               <div class="stats-slider-item">
                 <div class="stats-slider-head">
-                  <span>참여자 내 고른 참여(편차)</span>
-                  <span id="stats-w-peven-val" class="stats-slider-val">35%</span>
+                  <span>고른 참여 (편차 적음)</span>
+                  <span id="stats-w-peven-val" class="stats-slider-val">30 (30%)</span>
                 </div>
-                <input type="range" id="stats-w-peven" min="0" max="100" step="5" value="35" oninput="onStatsWeightChange()">
-              </div>
-              <div class="stats-slider-item">
-                <div class="stats-slider-head">
-                  <span>참여자 1독평균(상한)</span>
-                  <span id="stats-w-pavg-val" class="stats-slider-val">15%</span>
-                </div>
-                <input type="range" id="stats-w-pavg" min="0" max="100" step="5" value="15" oninput="onStatsWeightChange()">
+                <input type="range" id="stats-w-peven" min="0" max="100" step="5" value="30" oninput="onStatsWeightChange()">
               </div>
             </div>
 
             <div class="stats-options-row">
-              <label class="stats-cap-label">
-                <input type="checkbox" id="stats-all-lap1-bonus" checked onchange="onStatsBonusToggle()">
-                <span>🏆 참여자 전원(2명 이상) 1독 이상 달성 소그룹 가산점 (+5점)</span>
-              </label>
+              <span style="font-size:0.84em; color:#475569; font-weight:bold;">
+                📌 평가 항목 3종만 합산 (참여율 · 1독 이상 인원 수 · 고른 참여 / 100점 만점)
+              </span>
               <div>
                 <label for="stats-sort-select" style="font-weight:bold; margin-right:6px;">정렬:</label>
                 <select id="stats-sort-select" class="stats-sort-select" onchange="onStatsSortChange(this.value)">
                   <option value="total">종합 점수순</option>
-                  <option value="plap1">참여자 중 1독 비율순</option>
-                  <option value="peven">참여자 내 편차 적은(균등도)순</option>
-                  <option value="part">전체 인원 대비 참여율순</option>
-                  <option value="pavg">참여자 1독평균순</option>
-                  <option value="avg">전체 원본 평균순 (대항전 기준)</option>
+                  <option value="lap1cnt">1독 이상 인원 수순</option>
+                  <option value="peven">고른 참여(편차 적은)순</option>
+                  <option value="part">전체 대비 참여율순</option>
+                  <option value="avg">대항전 평균순 (참고)</option>
                 </select>
               </div>
             </div>
@@ -2559,10 +2550,10 @@
           <details class="stats-formula-details">
             <summary>ℹ️ 순위 산정 방식 및 지표 설명 보기</summary>
             <ul>
-              <li><b>전체 인원 대비 참여율 (기본 15%)</b>: 대규모 소그룹의 분모 불이익을 줄이기 위해 낮은 가중치를 부여합니다.</li>
-              <li><b>참여자 중 1독 이상 비율 (기본 35%) + 전원 1독 가산점 (+5점)</b>: 참여한 성도 중 몇 %가 1독 이상 완주했는지를 크게 평가하며, 2명 이상 참여하고 <b>참여자 전원이 1독 이상 달성한 소그룹</b>에는 가산점(+5점)을 부여합니다.</li>
-              <li><b>참여자 내 고른 참여도 (기본 35%)</b>: 참여한 성도들의 <b>실제 읽기 비율(원본)</b> 간 지니계수 균등도 <code>100 × (1 − 지니계수)</code>로 계산합니다. 한 사람이 1200%를 읽고 다른 사람이 7%를 읽는 1인 캐리 구조는 편차가 커서 낮게 평가되고, 참여자들이 비슷한 속도로 함께 읽을수록 높게 평가됩니다(단독 1명 참여는 0%).</li>
-              <li><b>참여자 1독 상한 평균 (기본 15%)</b>: 참여자 개인 완독률을 최대 100%(1독)까지만 인정해 평균을 내므로 1인 초다독 캐리를 막으면서도 1독을 향해 성실히 읽는 팀을 함께 평가합니다.</li>
+              <li><b>전체 대비 참여율 (기본 20%)</b>: 소그룹 전체 명부 인원 중 1장 이상 읽은 성도의 비율입니다.</li>
+              <li><b>1독 이상 읽은 사람 수 (기본 50%)</b>: 100%(1독) 이상 완주한 실제 성도 인원 수입니다. 한 사람이 여러 독을 읽어도 1명으로만 계산되어 초다독 1인 캐리를 방지하면서, 실제로 많은 성도가 완주한 소그룹이 가장 높은 점수를 받습니다.</li>
+              <li><b>고른 참여 (편차 적음, 기본 30%)</b>: 참여한 성도들의 실제 완독률(원본) 간 지니계수 균등도 <code>100 × (1 − 지니계수)</code>로 계산합니다. 편차가 적고 함께 고르게 읽을수록 높게 평가됩니다(단독 1명 참여는 0%).</li>
+              <li><b>종합 점수 (100점 만점)</b>: 집계 대상 소그룹 중 각 항목 1위를 100점으로 환산한 뒤 위 3가지 가중치(기본 20·50·30)로만 합산합니다. 별도 가산점은 없습니다.</li>
             </ul>
           </details>
         </div>
@@ -4908,10 +4899,10 @@
 
     /* ================= 관리자 소그룹 종합 통계 ================= */
     var STATS_PRESETS = {
-      participant_even: { part: 15, plap1: 35, peven: 35, pavg: 15 },
-      even_max: { part: 10, plap1: 30, peven: 50, pavg: 10 },
-      lap1_focus: { part: 10, plap1: 55, peven: 25, pavg: 10 },
-      roster_heavy: { part: 40, plap1: 25, peven: 25, pavg: 10 }
+      default_20_50_30: { part: 20, lap1cnt: 50, peven: 30 },
+      lap1_heavy: { part: 10, lap1cnt: 70, peven: 20 },
+      even_heavy: { part: 20, lap1cnt: 35, peven: 45 },
+      part_heavy: { part: 40, lap1cnt: 35, peven: 25 }
     };
 
     var STATS_NON_GENERAL_TEAMS = ['교역자', '주일학교', '중고등부', '청년부'];
@@ -4921,10 +4912,8 @@
       rawIndividuals: [],
       allTeams: [],
       excludedTeams: new Set(),
-      weights: { part: 15, plap1: 35, peven: 35, pavg: 15 },
-      activePreset: 'participant_even',
-      allLap1Bonus: true,
-      bonusPoints: 5,
+      weights: { part: 20, lap1cnt: 50, peven: 30 },
+      activePreset: 'default_20_50_30',
       sortBy: 'total',
       expandedTeam: null,
       unmatchedExpanded: true,
@@ -5052,40 +5041,34 @@
 
     function getNormalizedWeights() {
       const wp = Number(teamStatsState.weights.part) || 0;
-      const w1 = Number(teamStatsState.weights.plap1) || 0;
+      const w1 = Number(teamStatsState.weights.lap1cnt) || 0;
       const we = Number(teamStatsState.weights.peven) || 0;
-      const wa = Number(teamStatsState.weights.pavg) || 0;
-      const sum = wp + w1 + we + wa;
+      const sum = wp + w1 + we;
       if (sum <= 0) {
-        return { nwPart: 0.25, nwPLap1: 0.25, nwPEven: 0.25, nwPAvg: 0.25, pctPart: 25, pctPLap1: 25, pctPEven: 25, pctPAvg: 25 };
+        return { nwPart: 1 / 3, nwLap1Cnt: 1 / 3, nwPEven: 1 / 3, pctPart: 33.3, pctLap1Cnt: 33.3, pctPEven: 33.3 };
       }
       return {
         nwPart: wp / sum,
-        nwPLap1: w1 / sum,
+        nwLap1Cnt: w1 / sum,
         nwPEven: we / sum,
-        nwPAvg: wa / sum,
         pctPart: (wp / sum) * 100,
-        pctPLap1: (w1 / sum) * 100,
-        pctPEven: (we / sum) * 100,
-        pctPAvg: (wa / sum) * 100
+        pctLap1Cnt: (w1 / sum) * 100,
+        pctPEven: (we / sum) * 100
       };
     }
 
     function updateWeightDisplays() {
       const partVal = document.getElementById('stats-w-part-val');
-      const plap1Val = document.getElementById('stats-w-plap1-val');
+      const lap1cntVal = document.getElementById('stats-w-lap1cnt-val');
       const pevenVal = document.getElementById('stats-w-peven-val');
-      const pavgVal = document.getElementById('stats-w-pavg-val');
       const info = document.getElementById('stats-weight-sum-info');
       const nw = getNormalizedWeights();
 
       if (partVal) partVal.innerText = `${teamStatsState.weights.part} (${nw.pctPart.toFixed(0)}%)`;
-      if (plap1Val) plap1Val.innerText = `${teamStatsState.weights.plap1} (${nw.pctPLap1.toFixed(0)}%)`;
+      if (lap1cntVal) lap1cntVal.innerText = `${teamStatsState.weights.lap1cnt} (${nw.pctLap1Cnt.toFixed(0)}%)`;
       if (pevenVal) pevenVal.innerText = `${teamStatsState.weights.peven} (${nw.pctPEven.toFixed(0)}%)`;
-      if (pavgVal) pavgVal.innerText = `${teamStatsState.weights.pavg} (${nw.pctPAvg.toFixed(0)}%)`;
       if (info) {
-        const bonusTxt = teamStatsState.allLap1Bonus ? ` (+전원1독 ${teamStatsState.bonusPoints}점)` : '';
-        info.innerText = `반영 비율: 참여 ${nw.pctPart.toFixed(0)}% · 참여자1독 ${nw.pctPLap1.toFixed(0)}% · 참여자균등 ${nw.pctPEven.toFixed(0)}% · 1독평균 ${nw.pctPAvg.toFixed(0)}%${bonusTxt}`;
+        info.innerText = `반영 비율: 참여율 ${nw.pctPart.toFixed(0)}% · 1독 인원 수 ${nw.pctLap1Cnt.toFixed(0)}% · 고른 참여 ${nw.pctPEven.toFixed(0)}%`;
       }
 
       document.querySelectorAll('.stats-preset-btn').forEach(btn => {
@@ -5096,39 +5079,29 @@
     function applyStatsPreset(key) {
       const p = STATS_PRESETS[key];
       if (!p) return;
-      teamStatsState.weights = { part: p.part, plap1: p.plap1, peven: p.peven, pavg: p.pavg };
+      teamStatsState.weights = { part: p.part, lap1cnt: p.lap1cnt, peven: p.peven };
       teamStatsState.activePreset = key;
       const sp = document.getElementById('stats-w-part');
-      const s1 = document.getElementById('stats-w-plap1');
+      const s1 = document.getElementById('stats-w-lap1cnt');
       const se = document.getElementById('stats-w-peven');
-      const sa = document.getElementById('stats-w-pavg');
       if (sp) sp.value = p.part;
-      if (s1) s1.value = p.plap1;
+      if (s1) s1.value = p.lap1cnt;
       if (se) se.value = p.peven;
-      if (sa) sa.value = p.pavg;
       updateWeightDisplays();
       computeAndRenderTeamStats();
     }
 
     function onStatsWeightChange() {
       const sp = document.getElementById('stats-w-part');
-      const s1 = document.getElementById('stats-w-plap1');
+      const s1 = document.getElementById('stats-w-lap1cnt');
       const se = document.getElementById('stats-w-peven');
-      const sa = document.getElementById('stats-w-pavg');
       teamStatsState.weights = {
-        part: sp ? Number(sp.value) : 15,
-        plap1: s1 ? Number(s1.value) : 35,
-        peven: se ? Number(se.value) : 35,
-        pavg: sa ? Number(sa.value) : 15
+        part: sp ? Number(sp.value) : 20,
+        lap1cnt: s1 ? Number(s1.value) : 50,
+        peven: se ? Number(se.value) : 30
       };
       teamStatsState.activePreset = null;
       updateWeightDisplays();
-      computeAndRenderTeamStats();
-    }
-
-    function onStatsBonusToggle() {
-      const cb = document.getElementById('stats-all-lap1-bonus');
-      teamStatsState.allLap1Bonus = !!(cb && cb.checked);
       computeAndRenderTeamStats();
     }
 
@@ -5250,46 +5223,38 @@
           giniP,
           participantEvenness,
           partScore: 0,
-          plap1Score: 0,
+          lap1CntScore: 0,
           pevenScore: 0,
-          pavgScore: 0,
-          bonusScore: 0,
           compositeScore: 0,
           isTopPart: false,
-          isTopPLap1: false,
+          isTopLap1Cnt: false,
           isTopPEven: false
         };
       });
 
       const maxPart = Math.max(...results.map(r => r.participationRate), 0);
-      const maxPLap1 = Math.max(...results.map(r => r.participantLap1Rate), 0);
+      const maxLap1Cnt = Math.max(...results.map(r => r.lap1Count), 0);
       const maxPEven = Math.max(...results.map(r => r.participantEvenness), 0);
-      const maxPAvg = Math.max(...results.map(r => r.participantCapAvg), 0);
       const nw = getNormalizedWeights();
 
       results.forEach(r => {
         r.partScore = maxPart > 0 ? (r.participationRate / maxPart) * 100 : 0;
-        r.plap1Score = maxPLap1 > 0 ? (r.participantLap1Rate / maxPLap1) * 100 : 0;
+        r.lap1CntScore = maxLap1Cnt > 0 ? (r.lap1Count / maxLap1Cnt) * 100 : 0;
         r.pevenScore = maxPEven > 0 ? (r.participantEvenness / maxPEven) * 100 : 0;
-        r.pavgScore = maxPAvg > 0 ? (r.participantCapAvg / maxPAvg) * 100 : 0;
-        r.bonusScore = (teamStatsState.allLap1Bonus && r.allParticipantsLap1) ? teamStatsState.bonusPoints : 0;
-
-        const baseScore = nw.nwPart * r.partScore + nw.nwPLap1 * r.plap1Score + nw.nwPEven * r.pevenScore + nw.nwPAvg * r.pavgScore;
-        r.compositeScore = Math.min(100, baseScore + r.bonusScore);
+        r.compositeScore = nw.nwPart * r.partScore + nw.nwLap1Cnt * r.lap1CntScore + nw.nwPEven * r.pevenScore;
 
         r.isTopPart = maxPart > 0 && Math.abs(r.participationRate - maxPart) < 0.001;
-        r.isTopPLap1 = maxPLap1 > 0 && Math.abs(r.participantLap1Rate - maxPLap1) < 0.001;
+        r.isTopLap1Cnt = maxLap1Cnt > 0 && r.lap1Count === maxLap1Cnt;
         r.isTopPEven = maxPEven > 0 && Math.abs(r.participantEvenness - maxPEven) < 0.001;
       });
 
       const sortBy = teamStatsState.sortBy;
       results.sort((a, b) => {
-        if (sortBy === 'plap1') return b.participantLap1Rate - a.participantLap1Rate || b.compositeScore - a.compositeScore;
+        if (sortBy === 'lap1cnt') return b.lap1Count - a.lap1Count || b.compositeScore - a.compositeScore;
         if (sortBy === 'peven') return b.participantEvenness - a.participantEvenness || b.compositeScore - a.compositeScore;
         if (sortBy === 'part') return b.participationRate - a.participationRate || b.compositeScore - a.compositeScore;
-        if (sortBy === 'pavg') return b.participantCapAvg - a.participantCapAvg || b.compositeScore - a.compositeScore;
         if (sortBy === 'avg') return b.rawAvgPercent - a.rawAvgPercent || b.compositeScore - a.compositeScore;
-        return b.compositeScore - a.compositeScore || b.participantLap1Rate - a.participantLap1Rate;
+        return b.compositeScore - a.compositeScore || b.lap1Count - a.lap1Count;
       });
 
       return { results, unmatchedByTeam };
@@ -5317,10 +5282,9 @@
       const totalMembersAll = results.reduce((s, r) => s + r.totalMembers, 0);
       const totalParticipantsAll = results.reduce((s, r) => s + r.participantCount, 0);
       const totalLap1All = results.reduce((s, r) => s + r.lap1Count, 0);
-      const allLap1TeamCount = results.filter(r => r.allParticipantsLap1).length;
       const overallPartRate = totalMembersAll > 0 ? (totalParticipantsAll / totalMembersAll) * 100 : 0;
-      const overallPLap1Rate = totalParticipantsAll > 0 ? (totalLap1All / totalParticipantsAll) * 100 : 0;
       const topTeam = results[0];
+      const topLap1Team = [...results].sort((a, b) => b.lap1Count - a.lap1Count)[0];
       const topEvenTeam = [...results].sort((a, b) => b.participantEvenness - a.participantEvenness)[0];
 
       kpiEl.innerHTML = `
@@ -5330,9 +5294,9 @@
           <div class="stats-kpi-sub">${totalParticipantsAll}명 / ${totalMembersAll}명</div>
         </div>
         <div class="stats-kpi-card">
-          <div class="stats-kpi-label">참여자 중 1독+</div>
-          <div class="stats-kpi-value">${overallPLap1Rate.toFixed(1)}%</div>
-          <div class="stats-kpi-sub">${totalLap1All}명 / ${totalParticipantsAll}명 · 전원1독 ${allLap1TeamCount}팀</div>
+          <div class="stats-kpi-label">1독 이상 달성</div>
+          <div class="stats-kpi-value">${totalLap1All}명</div>
+          <div class="stats-kpi-sub">최다: ${escapeStatsHtml(topLap1Team.team)} (${topLap1Team.lap1Count}명)</div>
         </div>
         <div class="stats-kpi-card">
           <div class="stats-kpi-label">종합 1위</div>
@@ -5340,7 +5304,7 @@
           <div class="stats-kpi-sub">${topTeam.compositeScore.toFixed(1)}점</div>
         </div>
         <div class="stats-kpi-card">
-          <div class="stats-kpi-label">참여자 균등 1위</div>
+          <div class="stats-kpi-label">고른 참여 1위</div>
           <div class="stats-kpi-value">${escapeStatsHtml(topEvenTeam.team)}</div>
           <div class="stats-kpi-sub">균등 ${topEvenTeam.participantEvenness.toFixed(1)}%</div>
         </div>
@@ -5351,9 +5315,8 @@
       podiumEl.innerHTML = top3.map((r, i) => {
         const enc = encodeURIComponent(r.team);
         const badges = [];
-        if (r.allParticipantsLap1) badges.push(`<span class="stats-badge alllap1">🏆 전원 1독${teamStatsState.allLap1Bonus ? ' (+' + teamStatsState.bonusPoints + ')' : ''}</span>`);
-        if (r.isTopPLap1) badges.push('<span class="stats-badge lap1">참여자 1독 1위</span>');
-        if (r.isTopPEven) badges.push('<span class="stats-badge even">참여자 균등 1위</span>');
+        if (r.isTopLap1Cnt) badges.push('<span class="stats-badge lap1">1독 인원 1위</span>');
+        if (r.isTopPEven) badges.push('<span class="stats-badge even">고른 참여 1위</span>');
         if (r.isTopPart) badges.push('<span class="stats-badge part">참여율 1위</span>');
         return `
           <div class="stats-podium-card rank-${i + 1}" data-team="${enc}" onclick="toggleStatsTeamDetail(decodeURIComponent(this.dataset.team))">
@@ -5361,9 +5324,8 @@
             <div class="stats-podium-team">${escapeStatsHtml(r.team)}</div>
             <div class="stats-podium-score">${r.compositeScore.toFixed(1)}점</div>
             <div class="stats-podium-metrics">
-              <span>참여자1독<br><b>${r.participantLap1Rate.toFixed(1)}%</b></span>
-              <span>참여자균등<br><b>${r.participantEvenness.toFixed(1)}%</b></span>
-              <span>1독평균<br><b>${r.participantCapAvg.toFixed(1)}%</b></span>
+              <span>1독 인원<br><b>${r.lap1Count}명</b></span>
+              <span>고른 참여<br><b>${r.participantEvenness.toFixed(1)}%</b></span>
               <span>참여율<br><b>${r.participationRate.toFixed(1)}%</b></span>
             </div>
             <div class="stats-badge-wrap">${badges.join('')}</div>
@@ -5377,26 +5339,19 @@
         const enc = encodeURIComponent(r.team);
         const rankLabel = idx < 3 ? medals[idx] : `${idx + 1}`;
         const scoreWidth = Math.max(0, Math.min(100, r.compositeScore));
-        const allLapTag = r.allParticipantsLap1
-          ? ` <span class="stats-badge alllap1" style="font-size:0.7em; padding:1px 6px;">★전원1독</span>`
-          : '';
         const rangeTxt = r.participantCount > 0
           ? `${r.participantMin.toFixed(0)}~${r.participantMax.toFixed(0)}%`
           : '-';
-        const bonusTxt = r.bonusScore > 0
-          ? `<span style="color:#a16207; font-size:0.75em; font-weight:bold;"> (+${r.bonusScore})</span>`
-          : '';
 
         rowsHtml += `
           <tr class="stats-team-row${isExp ? ' expanded' : ''}" data-team="${enc}" onclick="toggleStatsTeamDetail(decodeURIComponent(this.dataset.team))">
             <td><b>${rankLabel}</b></td>
             <td style="text-align:left; white-space:nowrap;"><b>${escapeStatsHtml(r.team)}</b> <span style="color:#64748b; font-size:0.8em;">(${r.participantCount}/${r.totalMembers}) ${isExp ? '▲' : '▼'}</span></td>
-            <td><b>${r.participationRate.toFixed(1)}%</b></td>
-            <td><b>${r.participantLap1Rate.toFixed(1)}%</b>${allLapTag}<div style="font-size:0.75em;color:#64748b;">${r.lap1Count}/${r.participantCount}명</div></td>
+            <td><b>${r.participationRate.toFixed(1)}%</b><div style="font-size:0.75em;color:#64748b;">${r.participantCount}/${r.totalMembers}명</div></td>
+            <td><b>${r.lap1Count}명</b><div style="font-size:0.75em;color:#64748b;">참여자 중 ${r.participantLap1Rate.toFixed(0)}%</div></td>
             <td><b>${r.participantEvenness.toFixed(1)}%</b><div style="font-size:0.74em;color:#64748b;">±${r.participantStdDev.toFixed(1)}%p · ${rangeTxt}</div></td>
-            <td><b>${r.participantCapAvg.toFixed(1)}%</b><div style="font-size:0.74em;color:#64748b;">원본 ${r.participantRawAvg.toFixed(1)}%</div></td>
             <td class="stats-score-cell">
-              <div style="font-weight:bold; color:var(--primary-color);">${r.compositeScore.toFixed(1)}점${bonusTxt}</div>
+              <div style="font-weight:bold; color:var(--primary-color);">${r.compositeScore.toFixed(1)}점</div>
               <div class="stats-score-bar-track"><div class="stats-score-bar-fill" style="width:${scoreWidth}%;"></div></div>
             </td>
           </tr>
@@ -5417,40 +5372,30 @@
             `;
           }).join('');
 
-          const bonusMeta = r.bonusScore > 0
-            ? `<span style="color:#a16207; font-weight:bold;">🏆 참여자 전원 1독 가산점 +${r.bonusScore}점 적용됨</span>`
-            : '';
-
           rowsHtml += `
             <tr class="stats-detail-row">
-              <td colspan="7">
+              <td colspan="6">
                 <div class="stats-detail-box">
                   <div class="stats-detail-summary">
                     <div class="stats-subscore-card">
-                      <div class="stats-subscore-head"><span>전체 참여율 점수</span><span>${r.partScore.toFixed(1)}점</span></div>
+                      <div class="stats-subscore-head"><span>참여율 점수</span><span>${r.partScore.toFixed(1)}점</span></div>
                       <div class="stats-score-bar-track"><div class="stats-score-bar-fill" style="width:${r.partScore}%; background:#16a34a;"></div></div>
                     </div>
                     <div class="stats-subscore-card">
-                      <div class="stats-subscore-head"><span>참여자 1독 점수</span><span>${r.plap1Score.toFixed(1)}점</span></div>
-                      <div class="stats-score-bar-track"><div class="stats-score-bar-fill" style="width:${r.plap1Score}%; background:#2563eb;"></div></div>
+                      <div class="stats-subscore-head"><span>1독 인원 점수</span><span>${r.lap1CntScore.toFixed(1)}점</span></div>
+                      <div class="stats-score-bar-track"><div class="stats-score-bar-fill" style="width:${r.lap1CntScore}%; background:#2563eb;"></div></div>
                     </div>
                     <div class="stats-subscore-card">
-                      <div class="stats-subscore-head"><span>참여자 균등 점수</span><span>${r.pevenScore.toFixed(1)}점</span></div>
+                      <div class="stats-subscore-head"><span>고른 참여 점수</span><span>${r.pevenScore.toFixed(1)}점</span></div>
                       <div class="stats-score-bar-track"><div class="stats-score-bar-fill" style="width:${r.pevenScore}%; background:#d97706;"></div></div>
-                    </div>
-                    <div class="stats-subscore-card">
-                      <div class="stats-subscore-head"><span>참여자 1독평균 점수</span><span>${r.pavgScore.toFixed(1)}점</span></div>
-                      <div class="stats-score-bar-track"><div class="stats-score-bar-fill" style="width:${r.pavgScore}%; background:#7c3aed;"></div></div>
                     </div>
                   </div>
                   <div class="stats-detail-meta">
                     <span>참여자 범위: <b>${rangeTxt}</b></span>
                     <span>참여자 표준편차: <b>±${r.participantStdDev.toFixed(1)}%p</b></span>
-                    <span>참여자 원본 평균: <b>${r.participantRawAvg.toFixed(1)}%</b></span>
-                    <span>대항전 전체 평균: <b>${r.rawAvgPercent.toFixed(1)}%</b></span>
                     <span>2독 이상: <b>${r.lap2Count}명</b></span>
+                    <span>대항전 전체 평균: <b>${r.rawAvgPercent.toFixed(1)}%</b></span>
                     <span>미참여: <b>${r.nonParticipantCount}명</b></span>
-                    ${bonusMeta}
                   </div>
                   <div style="font-size:0.84em; font-weight:bold; color:#334155; margin-bottom:6px;">
                     소그룹원 읽기 분포 (${r.totalMembers}명 · 막대는 1독 100% 기준)
@@ -5470,10 +5415,9 @@
               <tr>
                 <th style="width:50px;">순위</th>
                 <th style="text-align:left;">소그룹 (참여/전체)</th>
-                <th>참여율</th>
-                <th>참여자 중 1독+</th>
-                <th>참여자 내 균등/편차</th>
-                <th>참여자 1독평균</th>
+                <th>전체 대비 참여율</th>
+                <th>1독 이상 인원</th>
+                <th>고른 참여 (편차·범위)</th>
                 <th>종합 점수</th>
               </tr>
             </thead>
@@ -5811,21 +5755,16 @@
         '전체인원': r.totalMembers,
         '참여인원': r.participantCount,
         '전체대비참여율(%)': Number(r.participationRate.toFixed(1)),
-        '1독이상인원': r.lap1Count,
-        '참여자중1독비율(%)': Number(r.participantLap1Rate.toFixed(1)),
-        '전원1독달성': r.allParticipantsLap1 ? 'Y' : 'N',
-        '2독이상인원': r.lap2Count,
-        '참여자내균등도(%)': Number(r.participantEvenness.toFixed(1)),
+        '1독이상인원(명)': r.lap1Count,
+        '2독이상인원(명)': r.lap2Count,
+        '고른참여도(%)': Number(r.participantEvenness.toFixed(1)),
         '참여자표준편차(%p)': Number(r.participantStdDev.toFixed(1)),
         '참여자최소(%)': Number(r.participantMin.toFixed(1)),
         '참여자최고(%)': Number(r.participantMax.toFixed(1)),
-        '참여자1독상한평균(%)': Number(r.participantCapAvg.toFixed(1)),
         '대항전원본평균(%)': Number(r.rawAvgPercent.toFixed(1)),
-        '참여점수': Number(r.partScore.toFixed(1)),
-        '참여자1독점수': Number(r.plap1Score.toFixed(1)),
-        '참여자균등점수': Number(r.pevenScore.toFixed(1)),
-        '1독평균점수': Number(r.pavgScore.toFixed(1)),
-        '전원1독가산점': r.bonusScore,
+        '참여율점수': Number(r.partScore.toFixed(1)),
+        '1독인원점수': Number(r.lap1CntScore.toFixed(1)),
+        '고른참여점수': Number(r.pevenScore.toFixed(1)),
         '종합점수(100점)': Number(r.compositeScore.toFixed(1))
       }));
 
@@ -5865,18 +5804,14 @@
       const nw = getNormalizedWeights();
       const sortLabels = {
         total: '종합 점수순',
-        plap1: '참여자 중 1독 비율순',
-        peven: '참여자 내 편차 적은(균등도)순',
-        part: '전체 인원 대비 참여율순',
-        pavg: '참여자 1독평균순',
-        avg: '전체 원본 평균순 (대항전 기준)'
+        lap1cnt: '1독 이상 인원 수순',
+        peven: '고른 참여(편차 적은)순',
+        part: '전체 대비 참여율순',
+        avg: '대항전 평균순 (참고)'
       };
       const sortLabel = sortLabels[teamStatsState.sortBy] || '종합 점수순';
       const excludedArr = Array.from(teamStatsState.excludedTeams);
       const excludedText = excludedArr.length > 0 ? `제외: ${excludedArr.join(', ')}` : '전체 소그룹 포함';
-      const bonusText = teamStatsState.allLap1Bonus
-        ? `전원 1독 가산점 +${teamStatsState.bonusPoints}점 적용`
-        : '전원 1독 가산점 미적용';
 
       const now = new Date();
       const dateStr = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
@@ -5884,24 +5819,23 @@
       const totalMembersAll = results.reduce((s, r) => s + r.totalMembers, 0);
       const totalParticipantsAll = results.reduce((s, r) => s + r.participantCount, 0);
       const totalLap1All = results.reduce((s, r) => s + r.lap1Count, 0);
-      const allLap1TeamCount = results.filter(r => r.allParticipantsLap1).length;
       const overallPartRate = totalMembersAll > 0 ? (totalParticipantsAll / totalMembersAll) * 100 : 0;
-      const overallPLap1Rate = totalParticipantsAll > 0 ? (totalLap1All / totalParticipantsAll) * 100 : 0;
       const topTeam = results[0];
+      const topLap1Team = [...results].sort((a, b) => b.lap1Count - a.lap1Count)[0];
       const topEvenTeam = [...results].sort((a, b) => b.participantEvenness - a.participantEvenness)[0];
 
       const medals = ['🥇', '🥈', '🥉'];
       const podiumHtml = results.slice(0, 3).map((r, i) => {
-        const tag = r.allParticipantsLap1
-          ? `<div class="print-podium-tag gold">🏆 전원 1독${r.bonusScore > 0 ? ' (+' + r.bonusScore + ')' : ''}</div>`
-          : (r.isTopPEven ? '<div class="print-podium-tag">참여자 균등 1위</div>' : (r.isTopPart ? '<div class="print-podium-tag">참여율 1위</div>' : ''));
+        const tag = r.isTopLap1Cnt
+          ? '<div class="print-podium-tag">1독 인원 1위</div>'
+          : (r.isTopPEven ? '<div class="print-podium-tag">고른 참여 1위</div>' : (r.isTopPart ? '<div class="print-podium-tag">참여율 1위</div>' : ''));
         return `
           <div class="print-podium-box rank-${i + 1}">
             <div class="print-podium-head">${medals[i]} ${escapeStatsHtml(r.team)}</div>
             <div class="print-podium-score">${r.compositeScore.toFixed(1)}점</div>
             <div class="print-podium-detail">
-              참여자1독 <b>${r.participantLap1Rate.toFixed(1)}%</b> · 균등 <b>${r.participantEvenness.toFixed(1)}%</b><br>
-              1독평균 <b>${r.participantCapAvg.toFixed(1)}%</b> · 참여율 <b>${r.participationRate.toFixed(1)}%</b>
+              1독 인원 <b>${r.lap1Count}명</b> · 고른 참여 <b>${r.participantEvenness.toFixed(1)}%</b><br>
+              전체 대비 참여율 <b>${r.participationRate.toFixed(1)}%</b> (${r.participantCount}/${r.totalMembers}명)
             </div>
             ${tag}
           </div>
@@ -5913,20 +5847,17 @@
         const rangeTxt = r.participantCount > 0
           ? `${r.participantMin.toFixed(0)}~${r.participantMax.toFixed(0)}%`
           : '-';
-        const starHtml = r.allParticipantsLap1 ? '<span class="print-star">전원1독</span>' : '';
-        const bonusTxt = r.bonusScore > 0 ? ` <span style="color:#a16207;font-size:8.5px;">(+${r.bonusScore})</span>` : '';
         const barW = Math.max(0, Math.min(100, r.compositeScore));
         return `
           <tr>
             <td><b>${rankStr}</b></td>
-            <td style="text-align:left; white-space:nowrap;"><b>${escapeStatsHtml(r.team)}</b>${starHtml}</td>
+            <td style="text-align:left; white-space:nowrap;"><b>${escapeStatsHtml(r.team)}</b></td>
             <td>${r.participantCount}/${r.totalMembers}명</td>
             <td><b>${r.participationRate.toFixed(1)}%</b></td>
-            <td><b>${r.participantLap1Rate.toFixed(1)}%</b><div class="print-sub">${r.lap1Count}/${r.participantCount}명</div></td>
+            <td><b>${r.lap1Count}명</b><div class="print-sub">참여자 중 ${r.participantLap1Rate.toFixed(0)}%</div></td>
             <td><b>${r.participantEvenness.toFixed(1)}%</b><div class="print-sub">±${r.participantStdDev.toFixed(1)}%p · ${rangeTxt}</div></td>
-            <td><b>${r.participantCapAvg.toFixed(1)}%</b><div class="print-sub">원본 ${r.participantRawAvg.toFixed(1)}%</div></td>
-            <td style="min-width:74px;">
-              <div><b>${r.compositeScore.toFixed(1)}점</b>${bonusTxt}</div>
+            <td style="min-width:86px;">
+              <div><b>${r.compositeScore.toFixed(1)}점</b></div>
               <div class="print-bar-track"><div class="print-bar-fill" style="width:${barW}%;"></div></div>
             </td>
           </tr>
@@ -5941,7 +5872,7 @@
             <div class="print-meta">출력일시: ${dateStr}<br>집계 대상: ${results.length}개 소그룹 (${escapeStatsHtml(excludedText)})</div>
           </div>
           <div class="print-criteria-bar">
-            <b>평가 반영 비율</b>: 전체 참여율 ${nw.pctPart.toFixed(0)}% · 참여자 중 1독+ ${nw.pctPLap1.toFixed(0)}% · 참여자 내 균등도 ${nw.pctPEven.toFixed(0)}% · 참여자 1독평균(상한) ${nw.pctPAvg.toFixed(0)}% &nbsp;|&nbsp; <b>${bonusText}</b> &nbsp;|&nbsp; 정렬: ${escapeStatsHtml(sortLabel)}
+            <b>평가 반영 비율 (3항목)</b>: 전체 대비 참여율 ${nw.pctPart.toFixed(0)}% · 1독 이상 읽은 사람 수 ${nw.pctLap1Cnt.toFixed(0)}% · 고른 참여(편차) ${nw.pctPEven.toFixed(0)}% &nbsp;|&nbsp; 정렬: ${escapeStatsHtml(sortLabel)}
           </div>
         </div>
 
@@ -5957,14 +5888,14 @@
             <div class="print-kpi-sub">참여 ${totalParticipantsAll}명 / 전체 ${totalMembersAll}명</div>
           </div>
           <div class="print-kpi-box">
-            <div class="print-kpi-lbl">참여자 중 1독 이상</div>
-            <div class="print-kpi-val">${overallPLap1Rate.toFixed(1)}%</div>
-            <div class="print-kpi-sub">${totalLap1All}명 / ${totalParticipantsAll}명 · 전원1독 ${allLap1TeamCount}팀</div>
+            <div class="print-kpi-lbl">1독 이상 달성</div>
+            <div class="print-kpi-val">${totalLap1All}명</div>
+            <div class="print-kpi-sub">최다: ${escapeStatsHtml(topLap1Team.team)} (${topLap1Team.lap1Count}명)</div>
           </div>
           <div class="print-kpi-box">
-            <div class="print-kpi-lbl">종합 1위 / 균등 1위</div>
+            <div class="print-kpi-lbl">종합 1위 / 고른 참여 1위</div>
             <div class="print-kpi-val">${escapeStatsHtml(topTeam.team)}</div>
-            <div class="print-kpi-sub">균등 1위: ${escapeStatsHtml(topEvenTeam.team)} (${topEvenTeam.participantEvenness.toFixed(1)}%)</div>
+            <div class="print-kpi-sub">고른 참여 1위: ${escapeStatsHtml(topEvenTeam.team)} (${topEvenTeam.participantEvenness.toFixed(1)}%)</div>
           </div>
         </div>
 
@@ -5973,14 +5904,13 @@
         <table class="print-table">
           <thead>
             <tr>
-              <th style="width:38px;">순위</th>
+              <th style="width:42px;">순위</th>
               <th style="text-align:left;">소그룹</th>
-              <th style="width:62px;">참여/전체</th>
-              <th style="width:54px;">참여율</th>
-              <th style="width:74px;">참여자 1독+</th>
-              <th>참여자 균등 (편차 · 범위)</th>
-              <th style="width:74px;">참여자 1독평균</th>
-              <th style="width:82px;">종합 점수</th>
+              <th style="width:68px;">참여/전체</th>
+              <th style="width:66px;">참여율</th>
+              <th style="width:88px;">1독 이상 인원</th>
+              <th>고른 참여 (편차 · 범위)</th>
+              <th style="width:94px;">종합 점수</th>
             </tr>
           </thead>
           <tbody>${rowsHtml}</tbody>
@@ -5988,7 +5918,7 @@
 
         <div class="print-footer">
           <div class="print-footer-notes">
-            ※ <b>산정 기준</b>: 집계 대상 중 각 항목 1위를 100점으로 환산해 가중 합산(100점 만점). <b>참여자 내 균등도</b>는 참여자 실제 완독률(원본)의 지니계수 기반 <code>100×(1−지니)</code>로 1인 초다독 편차를 감점하며, <b>전원 1독 가산점</b>은 참여자 2명 이상 전원 1독 이상 달성 시 부여됩니다.
+            ※ <b>산정 기준</b>: 집계 대상 소그룹 중 각 항목(전체 대비 참여율 · 1독 이상 읽은 사람 수 · 고른 참여) 1위를 100점으로 환산한 뒤 설정된 비율(${nw.pctPart.toFixed(0)}·${nw.pctLap1Cnt.toFixed(0)}·${nw.pctPEven.toFixed(0)})로 합산(100점 만점, 별도 가산점 없음). 고른 참여는 참여자 실제 완독률의 지니계수 기반 <code>100×(1−지니)</code>입니다.
           </div>
           <div class="print-footer-sign">
             회정교회 성경 대행진<br>관리자 보고용
