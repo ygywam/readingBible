@@ -2682,6 +2682,8 @@
             ⏳ 모든 성경읽기 기록을 분석하는 중입니다...
           </div>
 
+          <div id="stats-archive-notice" style="display:none; background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; padding:10px 14px; margin-bottom:14px; font-size:0.86em; color:#1e40af; line-height:1.45;"></div>
+
           <div id="stats-kpi-grid" class="stats-kpi-grid"></div>
 
           <div class="stats-control-card">
@@ -5742,7 +5744,16 @@ GRANT SELECT ON bible_view_team_rankings TO anon, authenticated;`;
       part_heavy: { part: 40, lap1cnt: 35, peven: 25 }
     };
 
-    var STATS_NON_GENERAL_TEAMS = ['교역자', '주일학교', '중고등부', '청년부'];
+    var STATS_NON_GENERAL_TEAMS = ['교역자', '주일학교', '중고등부', '중고등', '청년부', '청년'];
+
+    // 마감된 지난 시즌의 최종 소그룹별 인원 스냅샷 (소그룹 재편 이후에도 당시 통계 보존)
+    var ARCHIVED_SEASON_TEAM_COUNTS = {
+      2026: {
+        '교역자': 7, '믿음': 20, '사랑': 16, '소망': 15, '양선': 21,
+        '인내': 15, '자비': 13, '주일학교': 28, '중고등부': 14,
+        '청년부': 36, '충성': 10, '화평': 19, '희락': 21
+      }
+    };
 
     var teamStatsState = {
       rawMembers: [],
@@ -5762,6 +5773,7 @@ GRANT SELECT ON bible_view_team_rankings TO anon, authenticated;`;
 
     function onStatsYearChange(val) {
       teamStatsState.selectedYear = Number(val) || CURRENT_SEASON_YEAR;
+      teamStatsState.excludedTeams.clear();
       teamStatsState.expandedTeam = null;
       loadTeamStatsAnalysis(true);
     }
@@ -5821,13 +5833,23 @@ GRANT SELECT ON bible_view_team_rankings TO anon, authenticated;`;
 
       try {
         const year = teamStatsState.selectedYear || CURRENT_SEASON_YEAR;
+        const isPastYear = year < CURRENT_SEASON_YEAR;
         const { indivData, members } = await fetchSeasonRankings(year);
 
         teamStatsState.rawMembers = members || [];
         teamStatsState.rawIndividuals = indivData || [];
-        teamStatsState.allTeams = Array.from(
-          new Set(teamStatsState.rawMembers.map(m => m.team).filter(Boolean))
-        ).sort((a, b) => a.localeCompare(b, 'ko'));
+        if (isPastYear) {
+          const archivedCounts = ARCHIVED_SEASON_TEAM_COUNTS[year] || {};
+          const teamSet = new Set([
+            ...Object.keys(archivedCounts),
+            ...teamStatsState.rawIndividuals.map(r => r.team).filter(Boolean)
+          ]);
+          teamStatsState.allTeams = Array.from(teamSet).sort((a, b) => a.localeCompare(b, 'ko'));
+        } else {
+          teamStatsState.allTeams = Array.from(
+            new Set(teamStatsState.rawMembers.map(m => m.team).filter(Boolean))
+          ).sort((a, b) => a.localeCompare(b, 'ko'));
+        }
         teamStatsState.loaded = true;
 
         renderStatsTeamChips();
@@ -5965,46 +5987,90 @@ GRANT SELECT ON bible_view_team_rankings TO anon, authenticated;`;
     }
 
     function calculateTeamMetrics() {
-      const memberGroups = {};
-      teamStatsState.rawMembers.forEach(m => {
-        if (!m.team) return;
-        if (!memberGroups[m.team]) memberGroups[m.team] = [];
-        memberGroups[m.team].push(m);
-      });
-
-      const indMap = {};
-      const memberKeySet = new Set(teamStatsState.rawMembers.map(m => `${m.name}|||${m.team}`));
-      const unmatchedByTeam = {};
-
-      teamStatsState.rawIndividuals.forEach(r => {
-        const key = `${r.name}|||${r.team}`;
-        indMap[key] = r;
-        if (!memberKeySet.has(key)) {
-          if (!unmatchedByTeam[r.team]) unmatchedByTeam[r.team] = [];
-          unmatchedByTeam[r.team].push(r);
-        }
-      });
-
+      const year = teamStatsState.selectedYear || CURRENT_SEASON_YEAR;
+      const isPastYear = year < CURRENT_SEASON_YEAR;
+      const archivedCounts = isPastYear ? (ARCHIVED_SEASON_TEAM_COUNTS[year] || {}) : {};
       const includedTeams = teamStatsState.allTeams.filter(t => !teamStatsState.excludedTeams.has(t));
 
-      const results = includedTeams.map(team => {
-        const rawList = memberGroups[team] || [];
-        const members = rawList.map(m => {
-          const rec = indMap[`${m.name}|||${team}`];
-          const totalScore = rec ? Number(rec.totalScore) || 0 : 0;
-          const rawPct = rec && totalScore > 0 ? Number(rec.percent) || 0 : 0;
-          const lap = rec && totalScore > 0 ? Number(rec.lap) || 1 : 0;
-          const isLap1 = rawPct >= 100;
-          const isLap2 = rawPct >= 200;
-          return { name: m.name, totalScore, rawPct, lap, isLap1, isLap2 };
+      const memberGroups = {};
+      const indMap = {};
+      const unmatchedByTeam = {};
+      const indivByTeam = {};
+
+      if (isPastYear) {
+        teamStatsState.rawIndividuals.forEach(r => {
+          if (!r.team) return;
+          if (!indivByTeam[r.team]) indivByTeam[r.team] = [];
+          indivByTeam[r.team].push(r);
+        });
+      } else {
+        teamStatsState.rawMembers.forEach(m => {
+          if (!m.team) return;
+          if (!memberGroups[m.team]) memberGroups[m.team] = [];
+          memberGroups[m.team].push(m);
         });
 
-        members.sort((a, b) => b.rawPct - a.rawPct || a.name.localeCompare(b.name, 'ko'));
+        const memberKeySet = new Set(
+          teamStatsState.rawMembers.map(m => `${m.login_id || m.name}|||${m.team}`)
+        );
 
-        const totalMembers = members.length;
+        teamStatsState.rawIndividuals.forEach(r => {
+          const key = `${r.login_id || r.name}|||${r.team}`;
+          indMap[key] = r;
+          if (!memberKeySet.has(key)) {
+            if (!unmatchedByTeam[r.team]) unmatchedByTeam[r.team] = [];
+            unmatchedByTeam[r.team].push(r);
+          }
+        });
+      }
+
+      const results = includedTeams.map(team => {
+        let members;
+        let totalMembers;
+        let isArchivedRoster = false;
+
+        if (isPastYear) {
+          isArchivedRoster = true;
+          const recs = indivByTeam[team] || [];
+          members = recs.map(rec => {
+            const totalScore = Number(rec.totalScore) || 0;
+            const rawPct = totalScore > 0 ? Number(rec.percent) || 0 : 0;
+            const lap = totalScore > 0 ? Number(rec.lap) || 1 : 0;
+            return {
+              name: rec.name,
+              totalScore,
+              rawPct,
+              lap,
+              isLap1: rawPct >= 100,
+              isLap2: rawPct >= 200
+            };
+          }).filter(m => m.rawPct > 0);
+          members.sort((a, b) => b.rawPct - a.rawPct || a.name.localeCompare(b.name, 'ko'));
+          const archivedTotal = Number(archivedCounts[team]) || members.length;
+          totalMembers = Math.max(archivedTotal, members.length);
+        } else {
+          const rawList = memberGroups[team] || [];
+          members = rawList.map(m => {
+            const rec = indMap[`${m.login_id || m.name}|||${team}`];
+            const totalScore = rec ? Number(rec.totalScore) || 0 : 0;
+            const rawPct = rec && totalScore > 0 ? Number(rec.percent) || 0 : 0;
+            const lap = rec && totalScore > 0 ? Number(rec.lap) || 1 : 0;
+            return {
+              name: m.name,
+              totalScore,
+              rawPct,
+              lap,
+              isLap1: rawPct >= 100,
+              isLap2: rawPct >= 200
+            };
+          });
+          members.sort((a, b) => b.rawPct - a.rawPct || a.name.localeCompare(b.name, 'ko'));
+          totalMembers = members.length;
+        }
+
         const participants = members.filter(m => m.rawPct > 0);
         const participantCount = participants.length;
-        const nonParticipantCount = totalMembers - participantCount;
+        const nonParticipantCount = Math.max(0, totalMembers - participantCount);
         const participationRate = totalMembers > 0 ? (participantCount / totalMembers) * 100 : 0;
 
         const lap1Count = participants.filter(m => m.isLap1).length;
@@ -6048,6 +6114,7 @@ GRANT SELECT ON bible_view_team_rankings TO anon, authenticated;`;
         return {
           team,
           members,
+          isArchivedRoster,
           totalMembers,
           participantCount,
           nonParticipantCount,
@@ -6107,7 +6174,23 @@ GRANT SELECT ON bible_view_team_rankings TO anon, authenticated;`;
       const kpiEl = document.getElementById('stats-kpi-grid');
       const podiumEl = document.getElementById('stats-podium');
       const tableEl = document.getElementById('stats-table-container');
+      const noticeEl = document.getElementById('stats-archive-notice');
       if (!kpiEl || !podiumEl || !tableEl) return;
+
+      const year = teamStatsState.selectedYear || CURRENT_SEASON_YEAR;
+      const isPastYear = year < CURRENT_SEASON_YEAR;
+      if (noticeEl) {
+        if (isPastYear) {
+          const archivedCounts = ARCHIVED_SEASON_TEAM_COUNTS[year] || {};
+          const teamCount = Object.keys(archivedCounts).length;
+          const memberCount = Object.values(archivedCounts).reduce((s, n) => s + Number(n || 0), 0);
+          noticeEl.style.display = 'block';
+          noticeEl.innerHTML = `📜 <b>${year}년 마감 스냅샷 기준</b>: ${CURRENT_SEASON_YEAR}년 소그룹 재편의 영향을 받지 않고, ${year}년 당시 소속 소그룹(${teamCount}개 · ${memberCount}명)과 읽기 기록으로 정확히 집계됩니다.`;
+        } else {
+          noticeEl.style.display = 'none';
+          noticeEl.innerHTML = '';
+        }
+      }
 
       const { results, unmatchedByTeam } = calculateTeamMetrics();
       teamStatsState.lastComputed = results;
@@ -6200,19 +6283,25 @@ GRANT SELECT ON bible_view_team_rankings TO anon, authenticated;`;
         `;
 
         if (isExp) {
-          const membersHtml = r.members.map(m => {
-            const w = m.rawPct > 0 ? Math.min(100, m.rawPct) : 0;
-            const ms = getMemberMilestoneLabel(m.rawPct);
-            const barColor = m.rawPct <= 0 ? '' : (m.rawPct >= 200 ? 'background:#9333ea;' : (m.rawPct >= 100 ? 'background:#16a34a;' : 'background:#3b82f6;'));
-            return `
-              <div class="stats-member-row">
-                <div class="stats-member-name" title="${escapeStatsHtml(m.name)}">${escapeStatsHtml(m.name)}</div>
-                <span class="member-lap-tag ${ms.key}">${ms.text}</span>
-                <div class="stats-member-bar-wrap"><div class="stats-member-bar${m.rawPct <= 0 ? ' zero' : ''}" style="width:${w}%; ${barColor}"></div></div>
-                <div class="stats-member-pct" style="color:${m.rawPct <= 0 ? '#94a3b8' : '#1e293b'};">${m.rawPct > 0 ? m.rawPct.toFixed(1) + '%' : '-'}</div>
-              </div>
-            `;
-          }).join('');
+          const membersHtml = r.members.length > 0
+            ? r.members.map(m => {
+                const w = m.rawPct > 0 ? Math.min(100, m.rawPct) : 0;
+                const ms = getMemberMilestoneLabel(m.rawPct);
+                const barColor = m.rawPct <= 0 ? '' : (m.rawPct >= 200 ? 'background:#9333ea;' : (m.rawPct >= 100 ? 'background:#16a34a;' : 'background:#3b82f6;'));
+                return `
+                  <div class="stats-member-row">
+                    <div class="stats-member-name" title="${escapeStatsHtml(m.name)}">${escapeStatsHtml(m.name)}</div>
+                    <span class="member-lap-tag ${ms.key}">${ms.text}</span>
+                    <div class="stats-member-bar-wrap"><div class="stats-member-bar${m.rawPct <= 0 ? ' zero' : ''}" style="width:${w}%; ${barColor}"></div></div>
+                    <div class="stats-member-pct" style="color:${m.rawPct <= 0 ? '#94a3b8' : '#1e293b'};">${m.rawPct > 0 ? m.rawPct.toFixed(1) + '%' : '-'}</div>
+                  </div>
+                `;
+              }).join('')
+            : '<div style="grid-column:1 / -1; color:#64748b; font-size:0.86em; padding:8px 2px;">해당 시즌 참여 기록이 없습니다.</div>';
+
+          const distHeading = r.isArchivedRoster
+            ? `소그룹 참여 성도 분포 (참여 ${r.participantCount}명 / 당시 전체 ${r.totalMembers}명 · 미참여 ${r.nonParticipantCount}명)`
+            : `소그룹원 읽기 분포 (${r.totalMembers}명 · 막대는 1독 100% 기준)`;
 
           rowsHtml += `
             <tr class="stats-detail-row">
@@ -6240,7 +6329,7 @@ GRANT SELECT ON bible_view_team_rankings TO anon, authenticated;`;
                     <span>미참여: <b>${r.nonParticipantCount}명</b></span>
                   </div>
                   <div style="font-size:0.84em; font-weight:bold; color:#334155; margin-bottom:6px;">
-                    소그룹원 읽기 분포 (${r.totalMembers}명 · 막대는 1독 100% 기준)
+                    ${distHeading}
                   </div>
                   <div class="stats-member-dist-grid">${membersHtml}</div>
                 </div>
@@ -6328,17 +6417,17 @@ GRANT SELECT ON bible_view_team_rankings TO anon, authenticated;`;
           .slice(0, 3);
 
         const recOpts = recommendations.map(m => {
-          const val = `${encodeURIComponent(m.name)}|||${encodeURIComponent(m.team)}`;
+          const val = `${encodeURIComponent(m.name)}|||${encodeURIComponent(m.team)}|||${encodeURIComponent(m.login_id || m.name)}`;
           return `<option value="${val}">⭐ ${escapeStatsHtml(m.name)} (${escapeStatsHtml(m.team)})</option>`;
         }).join('');
 
         const sameOpts = sameTeamMembers.map(m => {
-          const val = `${encodeURIComponent(m.name)}|||${encodeURIComponent(m.team)}`;
+          const val = `${encodeURIComponent(m.name)}|||${encodeURIComponent(m.team)}|||${encodeURIComponent(m.login_id || m.name)}`;
           return `<option value="${val}">${escapeStatsHtml(m.name)} (${escapeStatsHtml(m.team)})</option>`;
         }).join('');
 
         const allOpts = sortedAllMembers.map(m => {
-          const val = `${encodeURIComponent(m.name)}|||${encodeURIComponent(m.team)}`;
+          const val = `${encodeURIComponent(m.name)}|||${encodeURIComponent(m.team)}|||${encodeURIComponent(m.login_id || m.name)}`;
           return `<option value="${val}">${escapeStatsHtml(m.name)} (${escapeStatsHtml(m.team)})</option>`;
         }).join('');
 
@@ -6391,17 +6480,24 @@ GRANT SELECT ON bible_view_team_rankings TO anon, authenticated;`;
       `;
     }
 
-    async function fetchUserReadLogsPaginated(name, team) {
+    async function fetchUserReadLogsPaginated(name, team, seasonYear, loginId) {
       let rows = [];
       let from = 0;
       const step = 1000;
+      const selectCols = dbHasSeasonLogCol
+        ? 'book, chapter, lap, read_at, season_year, login_id'
+        : 'book, chapter, lap, read_at';
       while (true) {
-        const { data, error } = await sb
+        let query = sb
           .from('bible_read_logs')
-          .select('book, chapter, lap, read_at')
+          .select(selectCols)
           .eq('name', name)
-          .eq('team', team)
-          .range(from, from + step - 1);
+          .eq('team', team);
+        if (dbHasSeasonLogCol) {
+          if (seasonYear) query = query.eq('season_year', seasonYear);
+          if (loginId) query = query.eq('login_id', loginId);
+        }
+        const { data, error } = await query.range(from, from + step - 1);
         if (error) throw error;
         if (!data || data.length === 0) break;
         rows = rows.concat(data);
@@ -6424,7 +6520,12 @@ GRANT SELECT ON bible_view_team_rankings TO anon, authenticated;`;
       box.innerHTML = '⏳ 상세 기록을 불러오는 중...';
 
       try {
-        const logs = await fetchUserReadLogsPaginated(rec.name, rec.team);
+        const logs = await fetchUserReadLogsPaginated(
+          rec.name,
+          rec.team,
+          teamStatsState.selectedYear || CURRENT_SEASON_YEAR,
+          rec.login_id
+        );
         if (!logs || logs.length === 0) {
           box.innerHTML = '조회된 상세 읽기 기록이 없습니다.';
           return;
@@ -6465,46 +6566,65 @@ GRANT SELECT ON bible_view_team_rankings TO anon, authenticated;`;
       const parts = sel.value.split('|||');
       const newName = decodeURIComponent(parts[0] || '');
       const newTeam = decodeURIComponent(parts[1] || '');
+      const newLoginId = decodeURIComponent(parts[2] || '') || newName;
       if (!newName || !newTeam) return;
 
+      const year = teamStatsState.selectedYear || CURRENT_SEASON_YEAR;
       showConfirm(
         `[${rec.name} (${rec.team})]의 읽기 기록 ${rec.totalScore}장을\n[${newName} (${newTeam})] 성도에게 병합(수정)하시겠습니까?\n(이미 중복된 장은 안전하게 유지됩니다)`,
         async function(isOk) {
           if (!isOk) return;
           try {
-            const logs = await fetchUserReadLogsPaginated(rec.name, rec.team);
+            const logs = await fetchUserReadLogsPaginated(rec.name, rec.team, year, rec.login_id);
             if (logs.length > 0) {
-              const payload = logs.map(l => ({
-                name: newName,
-                team: newTeam,
-                book: l.book,
-                chapter: l.chapter,
-                lap: l.lap || 1,
-                read_at: l.read_at
-              }));
+              const payload = logs.map(l => {
+                const row = {
+                  name: newName,
+                  team: newTeam,
+                  book: l.book,
+                  chapter: l.chapter,
+                  lap: l.lap || 1,
+                  read_at: l.read_at
+                };
+                if (dbHasSeasonLogCol) {
+                  row.login_id = newLoginId;
+                  row.season_year = l.season_year || year;
+                }
+                return row;
+              });
+              const conflictCols = dbHasSeasonLogCol
+                ? 'login_id,team,book,chapter,lap,season_year'
+                : 'name,team,book,chapter,lap';
               const chunkSize = 500;
               for (let i = 0; i < payload.length; i += chunkSize) {
                 const chunk = payload.slice(i, i + chunkSize);
                 const { error: upsertErr } = await sb
                   .from('bible_read_logs')
-                  .upsert(chunk, { onConflict: 'name,team,book,chapter,lap', ignoreDuplicates: true });
+                  .upsert(chunk, { onConflict: conflictCols, ignoreDuplicates: true });
                 if (upsertErr) throw upsertErr;
               }
 
-              const { error: delErr } = await sb
+              let delQuery = sb
                 .from('bible_read_logs')
                 .delete()
                 .eq('name', rec.name)
                 .eq('team', rec.team);
+              if (dbHasSeasonLogCol) {
+                delQuery = delQuery.eq('season_year', year);
+                if (rec.login_id) delQuery = delQuery.eq('login_id', rec.login_id);
+              }
+              const { error: delErr } = await delQuery;
               if (delErr) throw delErr;
             }
 
-            // 묵상 나눔 테이블에 동일 이름·소그룹 기록이 있다면 함께 이관 시도
+            // 묵상 나눔 테이블에 동일 이름·소그룹 기록이 있다면 함께 이관 시도 (해당 연도 범위 한정)
             const { data: devs } = await sb
               .from('bible_devotions')
               .select('id')
               .eq('name', rec.name)
-              .eq('team', rec.team);
+              .eq('team', rec.team)
+              .gte('date', `${year}-01-01`)
+              .lte('date', `${year}-12-31`);
             if (devs && devs.length > 0) {
               for (const d of devs) {
                 const { error: devErr } = await sb
@@ -6536,13 +6656,26 @@ GRANT SELECT ON bible_view_team_rankings TO anon, authenticated;`;
         async function(isOk) {
           if (!isOk) return;
           try {
-            const { error } = await sb
-              .from('bible_members')
-              .upsert(
-                [{ name: rec.name, team: rec.team, status: '미가입', role: 'member' }],
-                { onConflict: 'name,team', ignoreDuplicates: true }
-              );
-            if (error) throw error;
+            let memberErr;
+            if (dbHasLoginId) {
+              const loginId = rec.login_id || rec.name;
+              const { error } = await sb
+                .from('bible_members')
+                .upsert(
+                  [{ login_id: loginId, name: rec.name, team: rec.team, status: '미가입', role: 'member' }],
+                  { onConflict: 'login_id', ignoreDuplicates: true }
+                );
+              memberErr = error;
+            } else {
+              const { error } = await sb
+                .from('bible_members')
+                .upsert(
+                  [{ name: rec.name, team: rec.team, status: '미가입', role: 'member' }],
+                  { onConflict: 'name,team', ignoreDuplicates: true }
+                );
+              memberErr = error;
+            }
+            if (memberErr) throw memberErr;
             showToast(`✅ [${rec.name} (${rec.team})] 성도가 명부에 추가되었습니다.`, 'success');
             if (typeof loadAdminData === 'function') loadAdminData();
             await loadTeamStatsAnalysis(true);
@@ -6558,16 +6691,22 @@ GRANT SELECT ON bible_view_team_rankings TO anon, authenticated;`;
     function deleteUnmatchedRecord(idx) {
       const rec = teamStatsState.lastUnmatchedList[idx];
       if (!rec) return;
+      const year = teamStatsState.selectedYear || CURRENT_SEASON_YEAR;
       showConfirm(
         `[${rec.name} (${rec.team})]의 읽기 기록(${rec.totalScore}장)을 DB에서 영구 삭제하시겠습니까?\n삭제 후에는 복구할 수 없습니다.`,
         async function(isOk) {
           if (!isOk) return;
           try {
-            const { error } = await sb
+            let delQuery = sb
               .from('bible_read_logs')
               .delete()
               .eq('name', rec.name)
               .eq('team', rec.team);
+            if (dbHasSeasonLogCol) {
+              delQuery = delQuery.eq('season_year', year);
+              if (rec.login_id) delQuery = delQuery.eq('login_id', rec.login_id);
+            }
+            const { error } = await delQuery;
             if (error) throw error;
             showToast(`🗑️ [${rec.name} (${rec.team})] 기록이 삭제되었습니다.`, 'success');
             await loadTeamStatsAnalysis(true);
@@ -6632,9 +6771,10 @@ GRANT SELECT ON bible_view_team_rankings TO anon, authenticated;`;
       XLSX.utils.book_append_sheet(wb, wsSummary, '소그룹 종합 순위');
       XLSX.utils.book_append_sheet(wb, wsMembers, '소그룹별 성도 상세');
 
+      const reportYear = teamStatsState.selectedYear || CURRENT_SEASON_YEAR;
       const now = new Date();
       const yyyymmdd = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
-      XLSX.writeFile(wb, `회정교회_소그룹_종합통계_${yyyymmdd}.xlsx`);
+      XLSX.writeFile(wb, `회정교회_${reportYear}_소그룹_종합통계_${yyyymmdd}.xlsx`);
       showToast('소그룹 종합 통계 엑셀 파일이 다운로드되었습니다. 📥', 'success');
     }
 
@@ -6706,11 +6846,12 @@ GRANT SELECT ON bible_view_team_rankings TO anon, authenticated;`;
         `;
       }).join('');
 
+      const reportYear = teamStatsState.selectedYear || CURRENT_SEASON_YEAR;
       sheetEl.classList.toggle('dense', results.length >= 14);
       sheetEl.innerHTML = `
         <div class="print-header">
           <div class="print-header-top">
-            <h1 class="print-title">회정교회 ${CURRENT_SEASON_YEAR} 성경 대행진 — 소그룹 종합 통계 보고서</h1>
+            <h1 class="print-title">회정교회 ${reportYear} 성경 대행진 — 소그룹 종합 통계 보고서</h1>
             <div class="print-meta">출력일시: ${dateStr}<br>집계 대상: ${results.length}개 소그룹 (${escapeStatsHtml(excludedText)})</div>
           </div>
           <div class="print-criteria-bar">
