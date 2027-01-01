@@ -2618,7 +2618,7 @@
               <div class="smart-sync-step">
                 <div class="smart-sync-step-num">3</div>
                 <div class="smart-sync-step-text">
-                  <b>진행 방법</b>: 상단의 <b>[📥 양식 다운로드]</b>를 받아 성도 <b>이름</b>과 2027년 <b>새 소그룹</b>을 입력하여 아래에 업로드하세요. 업로드 시 [신규 등록]과 [소그룹 이동]을 사전에 확인하는 팝업이 뜹니다.
+                  <b>진행 방법</b>: 상단의 <b>[📥 양식 다운로드]</b>를 받아 성도 <b>이름</b>과 2027년 <b>새 소그룹</b>을 입력하거나, 교회 전체 명단 엑셀(<code>처리·이름·소그룹·담당소그룹</code> 다중 열 형식)을 그대로 업로드하세요. 소그룹 칸의 <code>①조 한나</code> · <code>1조 한나</code> 같은 앞부분 조 번호는 자동으로 제거되어 <b>한나</b>만 깔끔하게 반영됩니다.
                 </div>
               </div>
             </div>
@@ -4990,6 +4990,17 @@ GRANT SELECT ON bible_view_team_rankings TO anon, authenticated;`;
       }
     }
 
+    function normalizeExcelTeamName(raw) {
+      const trimmed = String(raw || '').trim();
+      if (!trimmed) return '';
+      // 앞부분의 '①조 ', '1조 ', '12조-', '(1조) ' 등 조 번호 접두사 제거 후 뒷부분 소그룹명만 추출
+      const stripped = trimmed.replace(
+        /^(?:[\(\[]?\s*(?:\d+|[\u2460-\u2473\u3251-\u325F\u32B1-\u32BF])\s*조\s*[\)\]]?[\s\-·_:/]*)/,
+        ''
+      ).trim();
+      return stripped || trimmed;
+    }
+
     async function handleExcelUpload(event) {
       const fileInput = event.target;
       const file = fileInput.files && fileInput.files[0];
@@ -5016,44 +5027,62 @@ GRANT SELECT ON bible_view_team_rankings TO anon, authenticated;`;
             return;
           }
 
-          // 헤더 열 위치 탐색
+          // 헤더 열 위치 탐색 ('소그룹' 정확 매칭 우선 — '담당소그룹' 덮어쓰기 방지)
           let headerRowIdx = -1;
           let nameColIdx = -1;
           let teamColIdx = -1;
+          let bibleTeamColIdx = -1;
+          let actionColIdx = -1;
+          let exactTeamFound = false;
 
           for (let i = 0; i < Math.min(rows.length, 10); i++) {
             const row = rows[i] || [];
             for (let j = 0; j < row.length; j++) {
-              const cellVal = String(row[j] || '').trim().toLowerCase();
-              if (cellVal.includes('이름') || cellVal.includes('성명') || cellVal === 'name') {
+              const cellVal = String(row[j] || '').trim().toLowerCase().replace(/\s+/g, '');
+              if (!cellVal) continue;
+              if (actionColIdx === -1 && (cellVal === '처리' || cellVal === '구분')) {
+                actionColIdx = j;
+              }
+              if (cellVal === '이름' || cellVal === '성명' || cellVal === 'name') {
+                nameColIdx = j;
+                headerRowIdx = i;
+              } else if (nameColIdx === -1 && (cellVal.includes('이름') || cellVal.includes('성명'))) {
                 nameColIdx = j;
                 headerRowIdx = i;
               }
-              if (cellVal.includes('소그룹') || cellVal.includes('구역') || cellVal.includes('교구') || cellVal.includes('순') || cellVal.includes('목장') || cellVal === 'team' || cellVal.includes('그룹')) {
+
+              if (cellVal === '소그룹' || cellVal === 'team') {
+                teamColIdx = j;
+                exactTeamFound = true;
+              } else if (cellVal === '성경팀') {
+                bibleTeamColIdx = j;
+              } else if (
+                !exactTeamFound &&
+                teamColIdx === -1 &&
+                !cellVal.includes('담당') &&
+                !cellVal.includes('비고') &&
+                (cellVal.includes('소그룹') || cellVal.includes('구역') || cellVal.includes('교구') || cellVal.includes('순') || cellVal.includes('목장') || cellVal.includes('그룹'))
+              ) {
                 teamColIdx = j;
               }
             }
-            if (nameColIdx !== -1 && teamColIdx !== -1) break;
+            if (nameColIdx !== -1 && exactTeamFound) break;
           }
 
           // 헤더를 못 찾은 경우 기본값: 0번 열 = 이름, 1번 열 = 소그룹
-          if (nameColIdx === -1 || teamColIdx === -1) {
+          if (nameColIdx === -1 || (teamColIdx === -1 && bibleTeamColIdx === -1)) {
             nameColIdx = 0;
             teamColIdx = 1;
             headerRowIdx = (rows[0] && String(rows[0][0]).includes('이름')) ? 0 : -1;
           }
 
-          // 현재 DB에 이미 등록되어 있는 전체 성도 목록 조회 (이름 기준 매핑)
-          const { data: dbMembers, error: dbErr } = await sb
-            .from('bible_members')
-            .select('id, name, team, status, role, password');
-
-          if (dbErr) throw dbErr;
-
+          // 현재 DB에 이미 등록되어 있는 전체 성도 목록 조회 (이름 기준 그룹 매핑으로 동명이인 보호)
+          const dbMembers = await fetchAllPaginated('bible_members', 'id, name, team, status, role');
           const existingMemberMap = new Map();
           (dbMembers || []).forEach(m => {
             const cleanName = String(m.name).trim();
-            existingMemberMap.set(cleanName, m);
+            if (!existingMemberMap.has(cleanName)) existingMemberMap.set(cleanName, []);
+            existingMemberMap.get(cleanName).push(m);
           });
 
           const newMembersList = [];
@@ -5064,35 +5093,47 @@ GRANT SELECT ON bible_view_team_rankings TO anon, authenticated;`;
           const startRow = headerRowIdx + 1;
           for (let i = startRow; i < rows.length; i++) {
             const row = rows[i] || [];
-            const rawName = String(row[nameColIdx] || '').trim();
-            const rawTeam = String(row[teamColIdx] || '').trim();
+            if (actionColIdx !== -1) {
+              const actionVal = String(row[actionColIdx] || '').trim();
+              if (actionVal.includes('삭제') || actionVal.includes('제외') || actionVal.includes('탈퇴')) {
+                continue;
+              }
+            }
 
-            if (!rawName || !rawTeam) continue;
-            if (rawName === '홍길동' && (rawTeam.includes('예시') || rawTeam.includes('믿음교구 1구역'))) continue;
+            const rawName = String(row[nameColIdx] || '').trim();
+            const rawTeamPrimary = teamColIdx !== -1 ? String(row[teamColIdx] || '').trim() : '';
+            const rawTeamFallback = bibleTeamColIdx !== -1 ? String(row[bibleTeamColIdx] || '').trim() : '';
+            const rawTeamCell = rawTeamPrimary || rawTeamFallback;
+            const cleanTeam = normalizeExcelTeamName(rawTeamCell);
+
+            if (!rawName || !cleanTeam) continue;
+            if (rawName === '홍길동' && (cleanTeam.includes('예시') || cleanTeam.includes('믿음교구 1구역'))) continue;
 
             if (processedNamesInFile.has(rawName)) continue; // 파일 내 동일인 중복 방어
             processedNamesInFile.add(rawName);
 
             if (existingMemberMap.has(rawName)) {
-              const existing = existingMemberMap.get(rawName);
-              if (existing.team === rawTeam) {
+              const matches = existingMemberMap.get(rawName);
+              if (matches.some(m => m.team === cleanTeam)) {
                 unchangedCount++;
               } else {
-                // 기존 가입 성도 소그룹 이동 -> 비밀번호/계정 온전히 유지하며 소그룹만 변경
+                const target = matches.find(m => m.status !== '가입완료') || matches[0];
                 teamChangesList.push({
-                  id: existing.id,
+                  id: target.id,
                   name: rawName,
-                  oldTeam: existing.team,
-                  newTeam: rawTeam,
-                  status: existing.status,
-                  role: existing.role
+                  oldTeam: target.team,
+                  newTeam: cleanTeam,
+                  rawTeam: rawTeamCell,
+                  isHomonym: matches.length > 1,
+                  status: target.status,
+                  role: target.role
                 });
               }
             } else {
-              // 신규 등록 대상
               const newObj = {
                 name: rawName,
-                team: rawTeam,
+                team: cleanTeam,
+                rawTeam: rawTeamCell,
                 status: '미가입',
                 role: 'member'
               };
@@ -5142,10 +5183,16 @@ GRANT SELECT ON bible_view_team_rankings TO anon, authenticated;`;
       changeList.forEach(m => {
         const tr = document.createElement('tr');
         tr.style.background = '#f5f3ff';
+        const normNote = (m.rawTeam && m.rawTeam !== m.newTeam)
+          ? `<div style="font-size:0.75em; color:#64748b;">(원본: ${escapeStatsHtml(m.rawTeam)})</div>`
+          : '';
+        const homNote = m.isHomonym
+          ? `<div style="font-size:0.73em; color:#b45309;">⚠️ 동명이인 확인</div>`
+          : '';
         tr.innerHTML = `
           <td style="text-align:center; color:#888;">${rowIdx++}</td>
-          <td><b>${m.name}</b></td>
-          <td><span style="color:#6b7280; text-decoration:line-through;">${m.oldTeam}</span> ➔ <b style="color:#4f46e5;">${m.newTeam}</b></td>
+          <td><b>${escapeStatsHtml(m.name)}</b>${homNote}</td>
+          <td><span style="color:#6b7280; text-decoration:line-through;">${escapeStatsHtml(m.oldTeam)}</span> ➔ <b style="color:#4f46e5;">${escapeStatsHtml(m.newTeam)}</b>${normNote}</td>
           <td style="text-align:center;"><span style="color:#4f46e5; font-weight:bold; font-size:0.85em; background:#ede9fe; padding:2px 6px; border-radius:6px;">소그룹 이동</span></td>
         `;
         tbody.appendChild(tr);
@@ -5154,10 +5201,13 @@ GRANT SELECT ON bible_view_team_rankings TO anon, authenticated;`;
       // 2. 신규 성도 표시
       newList.forEach(m => {
         const tr = document.createElement('tr');
+        const normNote = (m.rawTeam && m.rawTeam !== m.team)
+          ? `<div style="font-size:0.75em; color:#64748b;">(원본: ${escapeStatsHtml(m.rawTeam)})</div>`
+          : '';
         tr.innerHTML = `
           <td style="text-align:center; color:#888;">${rowIdx++}</td>
-          <td><b>${m.name}</b></td>
-          <td><b>${m.team}</b></td>
+          <td><b>${escapeStatsHtml(m.name)}</b></td>
+          <td><b>${escapeStatsHtml(m.team)}</b>${normNote}</td>
           <td style="text-align:center;"><span style="color:#16a34a; font-weight:bold; font-size:0.85em; background:#dcfce7; padding:2px 6px; border-radius:6px;">신규 등록</span></td>
         `;
         tbody.appendChild(tr);
@@ -5189,11 +5239,12 @@ GRANT SELECT ON bible_view_team_rankings TO anon, authenticated;`;
         let newCount = 0;
         let changeCount = 0;
 
-        // 1. 신규 성도 일괄 INSERT (100개씩 청크)
+        // 1. 신규 성도 일괄 INSERT (100개씩 청크, rawTeam 표시용 필드 제외)
         if (pendingNewMembers.length > 0) {
+          const cleanPayload = pendingNewMembers.map(({ rawTeam, ...rest }) => rest);
           const chunkSize = 100;
-          for (let i = 0; i < pendingNewMembers.length; i += chunkSize) {
-            const chunk = pendingNewMembers.slice(i, i + chunkSize);
+          for (let i = 0; i < cleanPayload.length; i += chunkSize) {
+            const chunk = cleanPayload.slice(i, i + chunkSize);
             const { error } = await sb.from('bible_members').insert(chunk);
             if (error) throw error;
             newCount += chunk.length;
@@ -5214,7 +5265,8 @@ GRANT SELECT ON bible_view_team_rankings TO anon, authenticated;`;
 
         closeExcelPreviewModal(true);
         showToast(`✅ 스마트 동기화 완료! (신규 ${newCount}명 등록, 소그룹 ${changeCount}명 이동 반영)`, "celebrate");
-        loadAdminData();
+        await loadAdminData();
+        if (typeof loadRanks === 'function') loadRanks();
       } catch (err) {
         console.error("Batch sync error:", err);
         showToast("동기화 중 오류 발생: " + err.message, "error");
