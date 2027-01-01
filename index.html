@@ -2906,7 +2906,22 @@
     var currentUser = null; 
     var globalAdminList = [];
     var globalIndividualData = [];
+    var globalMembersList = [];
     var selectedAdminMemberIds = new Set();
+
+    function syncCurrentUserFromMembers(members) {
+      if (!currentUser || !members || members.length === 0) return;
+      const me = members.find(m =>
+        (currentUser.id && m.id === currentUser.id) ||
+        (currentUser.loginId && m.login_id && m.login_id === currentUser.loginId) ||
+        (m.name === currentUser.name)
+      );
+      if (me) {
+        if (me.id) currentUser.id = me.id;
+        if (me.team) currentUser.team = me.team;
+        if (me.login_id) currentUser.loginId = me.login_id;
+      }
+    }
     var dbHasLoginId = false;
     var dbHasSeasonViews = false;
     var dbHasSeasonLogCol = false;
@@ -4028,35 +4043,69 @@ GRANT SELECT ON bible_view_team_rankings TO anon, authenticated;`;
         nextBtn.innerText = `📖 ${nextBook} 읽기 체크하러 가기`;
       }
 
-      // 3. 소속 소그룹 현황
+      // 3. 소속 소그룹 현황 (전체 명부 기준 표시 — 2027년 0% 성도도 함께 동행)
       var teamTitle = document.getElementById('dashboard-team-title');
-      if (teamTitle) teamTitle.innerText = `[${currentUser.team}] 소그룹 현황`;
-
-      var teamMembers = globalIndividualData.filter(u => u.team === currentUser.team);
       var teamListEl = document.getElementById('dashboard-team-list');
+
+      var teamMembers = [];
+      var roster = (globalMembersList || []).filter(m => m.team === currentUser.team);
+      if (roster.length > 0) {
+        teamMembers = roster.map(m => {
+          var stat = (globalIndividualData || []).find(u =>
+            (u.login_id && m.login_id && u.login_id === m.login_id) ||
+            (u.name === m.name && u.team === m.team)
+          );
+          return stat || {
+            name: m.name,
+            login_id: m.login_id || m.name,
+            team: m.team,
+            lap: 1,
+            percent: 0,
+            currentBook: null,
+            currentChapter: 0
+          };
+        });
+        teamMembers.sort((a, b) => {
+          if ((Number(b.percent) || 0) !== (Number(a.percent) || 0)) {
+            return (Number(b.percent) || 0) - (Number(a.percent) || 0);
+          }
+          var aMe = (a.login_id && currentUser.loginId) ? (a.login_id === currentUser.loginId) : (a.name === currentUser.name);
+          var bMe = (b.login_id && currentUser.loginId) ? (b.login_id === currentUser.loginId) : (b.name === currentUser.name);
+          if (aMe !== bMe) return aMe ? -1 : 1;
+          return String(a.name || '').localeCompare(String(b.name || ''), 'ko');
+        });
+      } else {
+        teamMembers = (globalIndividualData || []).filter(u => u.team === currentUser.team);
+      }
+
+      if (teamTitle) teamTitle.innerText = `[${currentUser.team}] 소그룹 현황 (${teamMembers.length}명)`;
       if (teamListEl) {
         if (!teamMembers || teamMembers.length === 0) {
-          teamListEl.innerHTML = `<div style="text-align:center; padding:15px; color:#888;">${CURRENT_SEASON_YEAR}년 아직 기록을 시작한 소그룹원이 없습니다. 첫 번째로 시작해보세요! 🌱</div>`;
+          teamListEl.innerHTML = `<div style="text-align:center; padding:15px; color:#888;">${CURRENT_SEASON_YEAR}년 아직 등록된 소그룹원이 없습니다.</div>`;
         } else {
           var html = '';
           teamMembers.forEach(m => {
             var isMe = (m.login_id && currentUser.loginId) ? (m.login_id === currentUser.loginId) : (m.name === currentUser.name);
-            var mInfo = getLapInfo(m.lap);
-            var mPct = (m.percent % 100);
-            if (m.percent > 0 && mPct === 0) mPct = 100;
-            var loc = m.currentBook ? `${m.currentBook} ${m.currentChapter || 1}장` : '기록 없음';
+            var hasRead = (Number(m.percent) || 0) > 0;
+            var mInfo = getLapInfo(m.lap || 1);
+            var mPct = hasRead ? (m.percent % 100) : 0;
+            if (hasRead && mPct === 0) mPct = 100;
+            var loc = hasRead && m.currentBook
+              ? `📖 최근: ${m.currentBook} ${m.currentChapter || 1}장`
+              : `📖 ${CURRENT_SEASON_YEAR}년 시작 대기 중`;
+            var lapLabel = hasRead ? `${m.lap}독 중` : '1독 준비';
 
             html += `
               <div class="dash-member-item ${isMe ? 'me' : ''}">
                 <div>
                   <div class="dash-member-name">
                     ${m.name} ${isMe ? '<span class="dash-me-tag">나</span>' : ''}
-                    <span style="font-size:0.9em;">${mInfo.icon}</span>
+                    <span style="font-size:0.9em;">${hasRead ? mInfo.icon : '🌱'}</span>
                   </div>
-                  <div class="dash-member-location">📖 최근: ${loc}</div>
+                  <div class="dash-member-location">${loc}</div>
                 </div>
                 <div class="dash-member-stat">
-                  <div class="dash-member-lap" style="color:${mInfo.color};">${m.lap}독 중</div>
+                  <div class="dash-member-lap" style="color:${hasRead ? mInfo.color : '#64748b'};">${lapLabel}</div>
                   <div class="dash-member-pct">${mPct.toFixed(1)}%</div>
                 </div>
               </div>
@@ -4677,7 +4726,7 @@ GRANT SELECT ON bible_view_team_rankings TO anon, authenticated;`;
     /* ================= 연도별 랭킹 계산 (SQL 적용 전/후 모두 정확히 2027년 초기화) ================= */
     async function fetchSeasonRankings(targetYear) {
       const year = Number(targetYear) || CURRENT_SEASON_YEAR;
-      const memberCols = dbHasLoginId ? 'name, team, login_id' : 'name, team';
+      const memberCols = dbHasLoginId ? 'id, name, team, login_id' : 'id, name, team';
       const members = await fetchAllPaginated('bible_members', memberCols);
 
       // 1. 연도 분리 뷰가 DB에 이미 적용된 경우 초고속 조회
@@ -4790,7 +4839,9 @@ GRANT SELECT ON bible_view_team_rankings TO anon, authenticated;`;
     /* ================= 순위 및 트랙 로드 ================= */
     async function loadRanks() {
       try {
-        const { indivData, teamData } = await fetchSeasonRankings(CURRENT_SEASON_YEAR);
+        const { indivData, teamData, members } = await fetchSeasonRankings(CURRENT_SEASON_YEAR);
+        globalMembersList = members || [];
+        syncCurrentUserFromMembers(globalMembersList);
         drawGroupRace(teamData);
         globalIndividualData = indivData;
         drawIndividualList(indivData);
@@ -5101,9 +5152,10 @@ GRANT SELECT ON bible_view_team_rankings TO anon, authenticated;`;
             }
 
             const rawName = String(row[nameColIdx] || '').trim();
-            const rawTeamPrimary = teamColIdx !== -1 ? String(row[teamColIdx] || '').trim() : '';
-            const rawTeamFallback = bibleTeamColIdx !== -1 ? String(row[bibleTeamColIdx] || '').trim() : '';
-            const rawTeamCell = rawTeamPrimary || rawTeamFallback;
+            // '소그룹' 정확 매칭 열이 있을 때는 해당 열만 엄격하게 읽음 ('담당소그룹' / '성경팀' 혼합 방지)
+            const rawTeamCell = exactTeamFound
+              ? String(row[teamColIdx] || '').trim()
+              : (teamColIdx !== -1 ? String(row[teamColIdx] || '').trim() : (bibleTeamColIdx !== -1 ? String(row[bibleTeamColIdx] || '').trim() : ''));
             const cleanTeam = normalizeExcelTeamName(rawTeamCell);
 
             if (!rawName || !cleanTeam) continue;
@@ -5464,8 +5516,11 @@ GRANT SELECT ON bible_view_team_rankings TO anon, authenticated;`;
         .order('name');
       if(data) {
         globalAdminList = data;
+        globalMembersList = data;
+        syncCurrentUserFromMembers(data);
         populateAdminTeamOptions();
         filterAdminList();
+        if (typeof updateHomeDashboard === 'function') updateHomeDashboard();
       }
     }
 
