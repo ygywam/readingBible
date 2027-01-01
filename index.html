@@ -2259,7 +2259,7 @@
       <div id="dynamic-notice-container"></div>
 
       <input type="text" id="uName" class="login-input" placeholder="아이디 (기존 성도는 이름 입력)">
-      <input type="text" id="uTeam" class="login-input" placeholder="소그룹 명 (예: 인내)" style="display:none;">
+      <input type="text" id="uTeam" class="login-input" placeholder="소그룹 명 (예: 인내, 소속 없으면 미편성)" style="display:none;">
       <input type="text" id="uLoginId" class="login-input" placeholder="사용할 아이디 (비워두면 이름 사용 · 동명이인 별도 입력)" style="display:none;">
       <input type="password" id="uPw" class="login-input" placeholder="비밀번호">
       <button id="action-btn" class="login-btn" onclick="handleAuth()">로그인</button>
@@ -2571,7 +2571,8 @@
         <button onclick="saveAdminNotice()" style="width:100%; margin-top:15px; background:#d32f2f; color:white; border:none; padding:12px; border-radius:10px; font-family:var(--app-font); font-size:1.1em; cursor:pointer;">공지사항 저장하기</button>
       </div>
 
-      <div class="track-container" style="margin-bottom: 25px;">
+      <p>성도 등록과 소그룹 편성은 <a href="https://hoejeong-hub.vercel.app/">통합 앱</a>에서 관리합니다.</p>
+      <div class="track-container" style="display:none">
         <h3 style="color:#1a237e; margin-top:0;">➕ 성도 명단 등록 (개별 / 엑셀 일괄)</h3>
         
         <!-- 1. 개별 1명 등록 -->
@@ -2636,7 +2637,7 @@
       </div>
 
       <div class="track-container">
-        <h3 style="color:#d32f2f; margin-top:0;">👨‍🔧 성도 계정 관리 · 소그룹 일괄 변경</h3>
+        <h3 style="color:#d32f2f; margin-top:0;">👨‍🔧 성경 대행진 계정 관리</h3>
         <datalist id="admin-team-datalist"></datalist>
 
         <div class="admin-member-toolbar">
@@ -2651,7 +2652,7 @@
           </select>
         </div>
 
-        <div class="admin-bulk-bar">
+        <div class="admin-bulk-bar" style="display:none">
           <span id="admin-selected-count" class="admin-bulk-count">선택: 0명</span>
           <input type="text" id="admin-bulk-team-input" class="admin-bulk-input" list="admin-team-datalist" placeholder="변경할 새 소그룹 입력 또는 선택">
           <button type="button" class="admin-bulk-btn" onclick="bulkUpdateMemberTeams()">🔄 선택 인원 소그룹 일괄 변경</button>
@@ -2883,7 +2884,13 @@
     const SUPABASE_URL = "https://saogvdvqrnvroyomexbe.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNhb2d2ZHZxcm52cm95b21leGJlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ3NTkxNzUsImV4cCI6MjEwMDMzNTE3NX0.WEL3qSgC6ZK29Kj54iKd3xXY2tPZo2G9GfRBTX5Gmbs";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    const CURRENT_SEASON_YEAR = new Date().getFullYear();
+    const kstReadingYear=()=>new Date(Date.now()+32400000).getUTCFullYear();
+    const CURRENT_SEASON_YEAR = kstReadingYear();
+    document.addEventListener('visibilitychange',()=>{
+      if(document.hidden||!currentUser)return;
+      if(kstReadingYear()!==CURRENT_SEASON_YEAR){location.reload();return;}
+      loadAllData();
+    });
 
     var BIBLE_LIMITS = { 
       "창세기": 50, "출애굽기": 40, "레위기": 27, "민수기": 36, "신명기": 34, 
@@ -2911,14 +2918,11 @@
 
     function syncCurrentUserFromMembers(members) {
       if (!currentUser || !members || members.length === 0) return;
-      const me = members.find(m =>
-        (currentUser.id && m.id === currentUser.id) ||
-        (currentUser.loginId && m.login_id && m.login_id === currentUser.loginId) ||
-        (m.name === currentUser.name)
-      );
+      const me=members.find(m=>m.id===currentUser.id) || members.find(m=>m.login_id===currentUser.loginId);
       if (me) {
         if (me.id) currentUser.id = me.id;
-        if (me.team) currentUser.team = me.team;
+        currentUser.team = me.team || '';
+        currentUser.name = me.name;
         if (me.login_id) currentUser.loginId = me.login_id;
       }
     }
@@ -3867,11 +3871,12 @@ GRANT SELECT ON bible_view_team_rankings TO anon, authenticated;`;
         var customLoginId = (document.getElementById('uLoginId')?.value || '').trim();
         if(!team) { showToast("소그룹 명을 입력해주세요!", "warning"); return; }
 
-        const { data: members, error: findErr } = await sb
+        let { data: members, error: findErr } = await sb
           .from('bible_members')
           .select('*')
-          .eq('name', nameInput)
-          .eq('team', team);
+          .eq('name', nameInput);
+        if(members)members=members.filter(m=>team==='미편성'?!m.team:
+          normalizeExcelTeamName(m.team)===normalizeExcelTeamName(team));
 
         if(findErr || !members || members.length === 0) {
           showToast("명부에 정보가 없습니다. 이름과 소그룹을 확인하세요.", "error");
@@ -4048,7 +4053,7 @@ GRANT SELECT ON bible_view_team_rankings TO anon, authenticated;`;
       var teamListEl = document.getElementById('dashboard-team-list');
 
       var teamMembers = [];
-      var roster = (globalMembersList || []).filter(m => m.team === currentUser.team);
+      var roster = (globalMembersList || []).filter(m => currentUser.team && m.team === currentUser.team);
       if (roster.length > 0) {
         teamMembers = roster.map(m => {
           var stat = (globalIndividualData || []).find(u =>
@@ -4075,10 +4080,10 @@ GRANT SELECT ON bible_view_team_rankings TO anon, authenticated;`;
           return String(a.name || '').localeCompare(String(b.name || ''), 'ko');
         });
       } else {
-        teamMembers = (globalIndividualData || []).filter(u => u.team === currentUser.team);
+        teamMembers = (globalIndividualData || []).filter(u => currentUser.team && u.team === currentUser.team);
       }
 
-      if (teamTitle) teamTitle.innerText = `[${currentUser.team}] 소그룹 현황 (${teamMembers.length}명)`;
+      if (teamTitle) teamTitle.innerText = !currentUser.team?"소그룹 미편성": `[${currentUser.team}] 소그룹 현황 (${teamMembers.length}명)`;
       if (teamListEl) {
         if (!teamMembers || teamMembers.length === 0) {
           teamListEl.innerHTML = `<div style="text-align:center; padding:15px; color:#888;">${CURRENT_SEASON_YEAR}년 아직 등록된 소그룹원이 없습니다.</div>`;
@@ -4341,7 +4346,8 @@ GRANT SELECT ON bible_view_team_rankings TO anon, authenticated;`;
         const { data, error } = await sb
           .from('bible_read_logs')
           .select('book, chapter, lap')
-          .eq('name', userName)
+          .eq('login_id',currentUser.loginId)
+          .eq('season_year',CURRENT_SEASON_YEAR)
           .gte('read_at', startOfDay);
 
         if(!data || data.length === 0) return "오늘 읽은 기록 없음";
@@ -4622,6 +4628,7 @@ GRANT SELECT ON bible_view_team_rankings TO anon, authenticated;`;
     }
 
     async function toggleChapter(book, chapter, lap, el, color) {
+      if(kstReadingYear()!==CURRENT_SEASON_YEAR){location.reload();return;}
       var isChecked = el.getAttribute('data-checked') === 'true';
       var countEl = document.getElementById('count-' + book);
       var currentCount = parseInt(countEl.innerText.split('/')[0]);
@@ -4639,7 +4646,6 @@ GRANT SELECT ON bible_view_team_rankings TO anon, authenticated;`;
         let delQuery = sb
           .from('bible_read_logs')
           .delete()
-          .eq('team', currentUser.team)
           .eq('book', book)
           .eq('chapter', chapter)
           .eq('lap', lap)
@@ -4650,7 +4656,8 @@ GRANT SELECT ON bible_view_team_rankings TO anon, authenticated;`;
         } else {
           delQuery = delQuery.eq('name', currentUser.name);
         }
-        await delQuery;
+        const {error:deleteError}=await delQuery;
+        if(deleteError){showToast('삭제 실패: '+deleteError.message,'error');await loadUserBibleProgress();return;}
 
         loadRanks();
       } else {
@@ -4696,10 +4703,10 @@ GRANT SELECT ON bible_view_team_rankings TO anon, authenticated;`;
             : 'name,team,book,chapter,lap';
           const { error } = await sb
             .from('bible_read_logs')
-            .upsert(rowsToAdd, { onConflict: conflictCols });
+            .upsert(rowsToAdd, { onConflict: conflictCols, ignoreDuplicates:true });
 
           if(error) {
-            showToast("저장 중 오류: " + error.message, "error");
+            showToast("저장 중 오류: " + error.message, "error"); await loadUserBibleProgress();
           } else {
             if(totalNow === limit) {
               setTimeout(() => {
@@ -5608,7 +5615,7 @@ GRANT SELECT ON bible_view_team_rankings TO anon, authenticated;`;
             <td><input type="checkbox" class="admin-row-checkbox" data-id="${safeId}" ${checkedAttr} onchange="toggleAdminMemberCheck(this.dataset.id, this.checked)"></td>
             <td style="font-weight:bold; white-space:nowrap;">${safeName}</td>
             <td><input type="text" class="admin-inline-input" id="edit-loginid-${safeId}" value="${escapeStatsHtml(loginIdVal)}" ${dbHasLoginId ? '' : 'disabled title="2027 DB 업그레이드 SQL 실행 후 수정 가능"'}></td>
-            <td><input type="text" class="admin-inline-input" id="edit-team-${safeId}" list="admin-team-datalist" value="${escapeStatsHtml(m.team || '')}"></td>
+            <td><input type="text" class="admin-inline-input" readonly id="edit-team-${safeId}" list="admin-team-datalist" value="${escapeStatsHtml(m.team || '')}"></td>
             <td><span style="color:${statusColor}; font-weight:bold; font-size:0.85em; white-space:nowrap;">${statusText}</span></td>
             <td>
               <div class="admin-row-actions">
@@ -5641,14 +5648,8 @@ GRANT SELECT ON bible_view_team_rankings TO anon, authenticated;`;
     }
 
     async function saveMemberRow(id, name) {
-      const newTeam = (document.getElementById(`edit-team-${id}`)?.value || '').trim();
       const newLoginId = (document.getElementById(`edit-loginid-${id}`)?.value || '').trim();
-      if (!newTeam) {
-        showToast('소그룹 이름을 입력해주세요.', 'warning');
-        return;
-      }
-
-      const payload = { team: newTeam };
+      const payload = {};
       if (dbHasLoginId) {
         if (!newLoginId) {
           showToast('아이디를 입력해주세요.', 'warning');
@@ -6297,7 +6298,7 @@ GRANT SELECT ON bible_view_team_rankings TO anon, authenticated;`;
     function renderUnmatchedPanel(unmatchedByTeam) {
       const panelEl = document.getElementById('stats-unmatched-panel');
       if (!panelEl) return;
-
+      panelEl.style.display='none';return;
       const list = [];
       Object.keys(unmatchedByTeam).forEach(team => {
         unmatchedByTeam[team].forEach(rec => list.push(rec));
